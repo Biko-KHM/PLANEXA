@@ -1,51 +1,49 @@
-import { GetPlaceDetails, PHOTO_REF_URL } from "@/service/GlobalApi";
+import { getPlacePhotoUrl } from "@/service/GlobalApi";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 function UserTripCardItem({ trip }) {
-  const [photoUrl, setPhotoUrl] = useState();
+  const [photoUrl, setPhotoUrl] = useState("/placeholder.jpg");
 
   useEffect(() => {
-    trip && GetPlacePhoto();
-  }, [trip]);
+    let active = true;
+    const label = trip?.userSelection?.location?.label;
+    if (!label) return;
 
-  const GetPlacePhoto = async () => {
-    const data = {
-      textQuery: trip?.userSelection?.location?.label,
-    };
-    const result = await GetPlaceDetails(data).then((resp) => {
-      const PhotoUrl = PHOTO_REF_URL.replace(
-        "{NAME}",
-        resp.data.places[0].photos[3].name
-      );
-      setPhotoUrl(PhotoUrl);
+    getPlacePhotoUrl(label, trip?.userSelection?.location?.value).then((url) => {
+      if (active) setPhotoUrl(url);
     });
-  };
+
+    return () => {
+      active = false;
+    };
+  }, [trip]);
 
   return (
     <Link to={"/view-trip/" + trip?.id}>
-      <div className="bg-white/5 backdrop-blur-md rounded-xl p-3 border border-white/10 
-                      hover:scale-[1.03] hover:shadow-xl hover:shadow-black/20 
-                      transition-all duration-300 cursor-pointer">
-
+      <div className="bg-card text-card-foreground rounded-xl p-3 border border-border hover:scale-[1.03] hover:shadow-xl transition-all duration-300 cursor-pointer">
         {/* Image */}
         <div className="overflow-hidden rounded-lg">
           <img
             src={photoUrl || "/placeholder.jpg"}
-            className="object-cover w-full h-[220px] rounded-lg 
-                       hover:scale-110 transition-transform duration-500"
+            onError={(e) => {
+              e.currentTarget.src = "/placeholder.jpg";
+            }}
+            alt={trip?.userSelection?.location?.label || "Trip destination"}
+            className="object-cover w-full h-[220px] rounded-lg hover:scale-110 transition-transform duration-500"
           />
         </div>
 
         {/* Text */}
         <div className="mt-3 space-y-1">
-          <h2 className="font-bold text-xl text-white tracking-tight">
+          <h2 className="font-bold text-xl tracking-tight truncate">
             {trip?.userSelection?.location?.label}
           </h2>
 
-          <p className="text-sm text-gray-300">
-            {trip?.userSelection.noOfDays} Days of trip •{" "}
-            <span className="text-emerald-400 font-semibold">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-mono">{trip?.userSelection?.noOfDays}</span>{" "}
+            Days of trip -{" "}
+            <span className="brand-text-gradient font-semibold">
               {trip?.userSelection?.budget}
             </span>{" "}
             Budget

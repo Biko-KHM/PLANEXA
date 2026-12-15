@@ -1,47 +1,51 @@
-import { Button } from "@/components/ui/button";
-import { GetPlaceDetails, PHOTO_REF_URL } from "@/service/GlobalApi";
+import { getPlacePhotoUrl } from "@/service/GlobalApi";
 import React, { useEffect, useState } from "react";
-import { FaMapLocationDot } from "react-icons/fa6";
 import { Link } from "react-router-dom";
+import { Clock, Ticket } from "lucide-react";
 
 function PlaceCardItem({ place }) {
-  const [photoUrl, setPhotoUrl] = useState();
+  const [photoUrl, setPhotoUrl] = useState("/placeholder.jpg");
+
   useEffect(() => {
-    place && GetPlacePhoto();
+    let active = true;
+    if (!place?.placeName) return;
+
+    getPlacePhotoUrl(place.placeName, place?.geoCoordinates).then((url) => {
+      if (active) setPhotoUrl(url);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [place]);
 
-  const GetPlacePhoto = async () => {
-    const data = {
-      textQuery: place.placeName,
-    };
-    const result = await GetPlaceDetails(data).then((resp) => {
-      const PhotoUrl = PHOTO_REF_URL.replace(
-        "{NAME}",
-        resp.data.places[0].photos[3].name
-      );
-      setPhotoUrl(PhotoUrl);
-    });
-  };
+  const mapQuery = encodeURIComponent(place?.placeName || "");
 
   return (
     <Link
-      to={"https://www.google.com/maps/search/?api=1&query=" + place.placeName}
+      to={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
       target="_blank"
     >
-      <div
-        className="border rounded-xl p-3 mt-2 flex gap-5 
-        hover:scale-105 transition-all hover:shadow-md cursor-pointer"
-      >
+      <div className="border rounded-xl p-3 mt-2 flex gap-5 hover:scale-105 transition-all hover:shadow-md cursor-pointer">
         <img
-          src={photoUrl ? photoUrl : "/placeholder.jpg"}
-          className="w-[130px] h-[130px] rounded-xl object-cover"
+          src={photoUrl || "/placeholder.jpg"}
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder.jpg";
+          }}
+          alt={place?.placeName || "Place"}
+          className="w-[130px] h-[130px] shrink-0 rounded-xl object-cover"
         />
         <div>
-          <h2 className="font-bold text-lg">{place.placeName}</h2>
-          <p className="text-sm text-gray-400">{place.placeDetails}</p>
-          <h2 className="mt-2">🕙 {place.timeToTravel}</h2>
-          <h2 className="mt-2">🎟️ {place.ticketPricing}</h2>
-          {/* <Button size="sm"><FaMapLocationDot /></Button> */}
+          <h2 className="font-bold text-lg">{place?.placeName}</h2>
+          <p className="text-sm text-muted-foreground">{place?.placeDetails}</p>
+          <p className="mt-2 font-mono text-xs sm:text-sm flex items-center gap-1.5">
+            <Clock className="h-4 w-4 text-[#1B9EB2] shrink-0" />
+            <span>{place?.timeToTravel}</span>
+          </p>
+          <p className="mt-1 font-mono text-xs sm:text-sm flex items-center gap-1.5">
+            <Ticket className="h-4 w-4 text-[#1B9EB2] shrink-0" />
+            <span>{place?.ticketPricing}</span>
+          </p>
         </div>
       </div>
     </Link>

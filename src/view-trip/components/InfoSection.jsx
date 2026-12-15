@@ -1,53 +1,68 @@
 import { Button } from "@/components/ui/button";
-import { GetPlaceDetails, PHOTO_REF_URL } from "@/service/GlobalApi";
+import { getPlacePhotoUrl } from "@/service/GlobalApi";
 import React, { useEffect, useState } from "react";
+import { CalendarDays, Users, Wallet } from "lucide-react";
 import { IoIosSend } from "react-icons/io";
+import { toast } from "sonner";
 
 function InfoSection({ trip }) {
-  const [photoUrl, setPhotoUrl] = useState();
+  const [photoUrl, setPhotoUrl] = useState("/placeholder.jpg");
+
   useEffect(() => {
-    trip && GetPlacePhoto();
+    let active = true;
+    const label = trip?.userSelection?.location?.label;
+    if (!label) return;
+
+    getPlacePhotoUrl(label, trip?.userSelection?.location?.value).then((url) => {
+      if (active) setPhotoUrl(url);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [trip]);
 
-  const GetPlacePhoto = async () => {
-    const data = {
-      textQuery: trip?.userSelection?.location?.label,
-    };
-    const result = await GetPlaceDetails(data).then((resp) => {
-      console.log(resp.data.places[0].photos[3].name);
-
-      const PhotoUrl = PHOTO_REF_URL.replace(
-        "{NAME}",
-        resp.data.places[0].photos[3].name
-      );
-      setPhotoUrl(PhotoUrl);
-    });
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast("Trip link copied to clipboard!");
+    } catch {
+      toast("Copy the URL from your browser address bar to share.");
+    }
   };
+
   return (
     <div>
       <img
-        src={photoUrl ? photoUrl : "/placeholder.jpg"}
+        src={photoUrl || "/placeholder.jpg"}
+        onError={(e) => {
+          e.currentTarget.src = "/placeholder.jpg";
+        }}
+        alt={trip?.userSelection?.location?.label || "Destination"}
         className="h-[340px] w-full object-cover rounded-xl"
       />
 
-      <div className="flex justify-between items-center">
-        <div className=" my-5 flex flex-col gap-2">
+      <div className="flex justify-between items-center gap-4">
+        <div className="my-5 flex flex-col gap-2">
           <h2 className="font-bold text-2xl">
             {trip?.userSelection?.location?.label}
           </h2>
-          <div className=" hidden sm:flex gap-5">
-            <h2 className="p-1 px-3 bg-gray-200 rounded-full text-gray-500">
-              📅 {trip.userSelection?.noOfDays} Day
-            </h2>
-            <h2 className="p-1 px-3 bg-gray-200 rounded-full text-gray-500">
-              💰 {trip.userSelection?.budget} Budget
-            </h2>
-            <h2 className="p-1 px-3 bg-gray-200 rounded-full text-gray-500">
-              🥂 No. Of Traveler: {trip.userSelection?.traveler}{" "}
-            </h2>
+          <div className="hidden sm:flex flex-wrap gap-3">
+            <span className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-secondary rounded-full text-secondary-foreground text-sm">
+              <CalendarDays className="h-4 w-4 text-[#1B9EB2]" />
+              <span className="font-mono">{trip?.userSelection?.noOfDays}</span> Day(s)
+            </span>
+            <span className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-secondary rounded-full text-secondary-foreground text-sm">
+              <Wallet className="h-4 w-4 text-[#1B9EB2]" />
+              {trip?.userSelection?.budget} Budget
+            </span>
+            <span className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-secondary rounded-full text-secondary-foreground text-sm">
+              <Users className="h-4 w-4 text-[#1B9EB2]" />
+              No. Of Travelers: {trip?.userSelection?.traveler}
+            </span>
           </div>
         </div>
-        <Button>
+        <Button onClick={handleShare} title="Copy trip link" className="brand-gradient-btn">
           <IoIosSend />
         </Button>
       </div>
