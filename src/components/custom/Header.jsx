@@ -1,222 +1,318 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Button } from "../ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { googleLogout, useGoogleLogin } from "@react-oauth/google";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
-import { Dialog, DialogContent, DialogDescription, DialogHeader } from "@/components/ui/dialog";
-import axios from "axios";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sun, Moon, Monitor, Menu, X } from "lucide-react";
+import { ArrowRight, Compass, Menu, Monitor, Moon, Sun, X } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
+
+const THEME_OPTIONS = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "system", label: "System", icon: Monitor },
+];
+
+function ThemeSwitcherPill({ theme, setTheme }) {
+  const [expanded, setExpanded] = useState(false);
+  const wrapperRef = useRef(null);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const handleOutside = (e) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+        setExpanded(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [expanded]);
+
+  const activeOption =
+    THEME_OPTIONS.find((opt) => opt.id === theme) || THEME_OPTIONS[0];
+  const ActiveIcon = activeOption.icon;
+
+  return (
+    <div ref={wrapperRef} className="inline-flex items-center">
+      {!expanded ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          title={`Theme: ${activeOption.label} (click to switch)`}
+          aria-label={`Theme selector, current: ${activeOption.label}`}
+          aria-expanded={false}
+          className="h-9 w-9 rounded-full border border-border/80 bg-muted/60 hover:bg-background text-[#0C5C75] shadow-sm flex items-center justify-center transition-all hover:border-[#0C5C75]/40 active:scale-95"
+        >
+          <ActiveIcon className="h-4 w-4" />
+        </button>
+      ) : (
+        <div
+          role="group"
+          aria-label="Theme selector"
+          className="inline-flex items-center rounded-full border border-[#0C5C75]/30 bg-muted/70 p-1 gap-0.5 shadow-sm"
+        >
+          {THEME_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const isActive = theme === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setTheme(opt.id);
+                  setExpanded(false);
+                }}
+                title={`${opt.label} theme`}
+                aria-label={`${opt.label} theme`}
+                className={`h-7 w-7 rounded-full flex items-center justify-center transition-all ${isActive
+                  ? "bg-background text-[#0C5C75] shadow-sm"
+                  : "text-muted-foreground hover:text-[#0C5C75]"
+                  }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Header() {
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
-  const [openDialog, setOpenDialog] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "system");
+  const { setOpenAuthDialog, triggerGoogleLogin, theme, setTheme } = useAuth();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [hideHeader, setHideHeader] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const mobileMenuRef = useRef();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    // favicon & theme setup
-    const favicon = document.querySelector("link[rel='icon']") || document.createElement("link");
-    favicon.rel = "icon";
-    favicon.href = "/logo.png";
-    document.head.appendChild(favicon);
-
-    document.documentElement.classList.add("transition-colors", "duration-700");
-
-    if (theme === "dark") document.documentElement.classList.add("dark");
-    else if (theme === "light") document.documentElement.classList.remove("dark");
-    else {
-      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      systemDark ? document.documentElement.classList.add("dark") : document.documentElement.classList.remove("dark");
-    }
-
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  useEffect(() => {
-    // Hide header on scroll down
     const handleScroll = () => {
-      if (window.scrollY > lastScrollY && window.scrollY > 50) setHideHeader(true);
-      else setHideHeader(false);
-      setLastScrollY(window.scrollY);
+      setScrolled(window.scrollY > 12);
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
-  // Click outside mobile menu to close
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(event.target)
+      ) {
         setMobileMenuOpen(false);
       }
     };
-    if (mobileMenuOpen) document.addEventListener("mousedown", handleClickOutside);
-    else document.removeEventListener("mousedown", handleClickOutside);
+    if (mobileMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [mobileMenuOpen]);
 
-  const login = useGoogleLogin({
-    onSuccess: (codeResp) => getUserProfile(codeResp),
-    onError: (error) => console.log(error),
-  });
-
-  const getUserProfile = async (tokenInfo) => {
-    try {
-      const resp = await axios.get(
-        `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenInfo?.access_token}`,
-        { headers: { Authorization: `Bearer ${tokenInfo?.access_token}`, Accept: "application/json" } }
-      );
-      localStorage.setItem("user", JSON.stringify(resp.data));
-      setUser(resp.data);
-      setOpenDialog(false);
-      setMobileMenuOpen(false);
-    } catch (err) {
-      console.error("Failed to fetch profile", err);
+  const scrollToSection = (sectionId) => {
+    setMobileMenuOpen(false);
+    if (location.pathname !== "/") {
+      navigate("/");
+      setTimeout(() => {
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+      return;
     }
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
-  const pendulumRotate = [0, 12, -10, 8, -6, 4, -2, 0];
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 py-2 sm:py-2.5 md:py-3 px-4 sm:px-6 md:px-8 lg:px-10 flex justify-between items-center border-b border-gray-200 dark:border-gray-800 backdrop-blur-md bg-white/80 dark:bg-gray-950/80 shadow-sm transition-transform duration-700 ${hideHeader ? "-translate-y-full" : "translate-y-0"}`}
+      className={`sticky top-0 z-40 w-full transition-all duration-300 border-b ${scrolled
+        ? "bg-background/90 backdrop-blur-xl border-border shadow-sm"
+        : "bg-background/95 backdrop-blur-md border-border/50"
+        }`}
     >
-      {/* Logo */}
-      <a href="/" className="flex items-center gap-2 group select-none flex-shrink-0">
-        <div className="relative bg-white dark:bg-gray-100 rounded-xl shadow-sm p-0.5 sm:p-1 transition-transform group-hover:scale-105">
-          <motion.img
-            src="/logo.png"
-            alt="PLANEXA Logo"
-            className="h-8 sm:h-9 md:h-10 w-8 sm:w-9 md:w-10 object-contain"
-            animate={{ rotate: pendulumRotate }}
-            transition={{ duration: 3.6, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
-            style={{ transformOrigin: "50% 0%" }}
-          />
-        </div>
-        <div className="flex flex-col">
-          <span className="text-base sm:text-lg md:text-xl font-bold tracking-tight text-blue-600 dark:text-blue-500 group-hover:text-orange-500 transition">
-            PLANEXA
-          </span>
-          <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium">
-            AI Travel Planner
-          </span>
-        </div>
-      </a>
-
-      {/* Desktop Controls */}
-      <div className="hidden md:flex items-center gap-4">
-        {/* Theme Selector */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-transform hover:scale-105">
-              {theme === "light" ? <Sun className="h-5 w-5 text-yellow-500" /> : theme === "dark" ? <Moon className="h-5 w-5 text-gray-300" /> : <Monitor className="h-5 w-5 text-blue-500" />}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-32 flex flex-col space-y-1 text-sm border-gray-200 dark:border-gray-700">
-            <button onClick={() => setTheme("light")} className="flex items-center gap-2 hover:text-blue-500"><Sun className="h-4 w-4" /> Light</button>
-            <button onClick={() => setTheme("dark")} className="flex items-center gap-2 hover:text-blue-400"><Moon className="h-4 w-4" /> Dark</button>
-            <button onClick={() => setTheme("system")} className="flex items-center gap-2 hover:text-green-500"><Monitor className="h-4 w-4" /> System</button>
-          </PopoverContent>
-        </Popover>
-
-        {user ? (
-          <div className="flex items-center gap-2 sm:gap-3">
-            <a href="/create-trip"><Button variant="outline" className="rounded-full hover:scale-105 transition text-xs sm:text-sm md:text-base">+ Create Trip</Button></a>
-            <a href="/my-trips"><Button variant="outline" className="rounded-full hover:scale-105 transition text-xs sm:text-sm md:text-base">My Trips</Button></a>
-            <Popover>
-              <PopoverTrigger>
-                <img src={user?.picture || "/default-avatar.png"} className="h-7 w-7 sm:h-8 sm:w-8 md:h-9 md:w-9 rounded-full border border-gray-300 dark:border-gray-600 hover:scale-110 transition-transform object-cover" alt="user" />
-              </PopoverTrigger>
-              <PopoverContent>
-                <h2 className="cursor-pointer hover:text-red-500 transition" onClick={() => { googleLogout(); localStorage.clear(); setUser(null); }}>Logout</h2>
-              </PopoverContent>
-            </Popover>
-          </div>
-        ) : (
-          <Button onClick={() => setOpenDialog(true)} className="bg-black text-white dark:bg-white dark:text-black flex items-center gap-2 hover:scale-105 transition-transform text-xs sm:text-sm md:text-base">
-            <FcGoogle className="h-4 sm:h-5 w-4 sm:w-5" /> Sign In
-          </Button>
-        )}
-      </div>
-
-      {/* Mobile Menu Toggle */}
-      <div className="md:hidden flex items-center">
-        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-          {mobileMenuOpen ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.4 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 bg-black z-30"
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
+        {/* Left: Compact Square Frame with planexalogo.jpeg */}
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 group select-none shrink-0"
+        >
+          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-white border border-zinc-200/90 dark:border-zinc-700/60 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/planexalogo.jpeg"
+              alt="PLANEXA"
+              className="h-full w-full object-contain scale-[1.48] group-hover:scale-[1.58] transition-transform duration-300"
             />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-[#0C5C75] transition-colors leading-tight">
+              PLANEXA
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground leading-tight">
+              AI Travel Planner
+            </span>
+          </div>
+        </Link>
 
-            {/* Drawer */}
-            <motion.div
-              initial={{ y: "-100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "-100%" }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 left-0 w-full bg-white dark:bg-gray-950 flex flex-col items-center gap-3 py-4 z-40 shadow-lg"
-              ref={mobileMenuRef}
+        {/* Center: Modern Pill Navigation */}
+        <nav className="hidden md:flex items-center gap-1 rounded-full border border-border/80 bg-muted/60 p-1">
+          <button
+            type="button"
+            onClick={() => scrollToSection("spotlight")}
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+          >
+            Destinations
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection("how-it-works")}
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+          >
+            How It Works
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection("explore")}
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+          >
+            Explore
+          </button>
+          <Link
+            to="/create-trip"
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${location.pathname === "/create-trip"
+              ? "bg-[#0C5C75] text-white shadow-sm"
+              : "text-[#0C5C75] bg-background shadow-sm hover:bg-[#0C5C75]/10"
+              }`}
+          >
+            <Compass
+              className={`h-3.5 w-3.5 ${location.pathname === "/create-trip"
+                ? "text-white"
+                : "text-[#0C5C75]"
+                }`}
+            />
+            <span>Create Trip</span>
+          </Link>
+        </nav>
+
+        {/* Right: Google Sign In + Expandable Theme Button After It */}
+        <div className="hidden md:flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setOpenAuthDialog(true)}
+            className="group p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm hover:shadow-md hover:shadow-[#0C5C75]/20 transition-all active:scale-95"
+          >
+            <span className="flex items-center gap-2 rounded-full bg-white text-[#0C5C75] hover:bg-zinc-50 dark:bg-zinc-950 dark:text-[#0C5C75] dark:hover:bg-zinc-900 px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors">
+              <span className="h-5 w-5 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
+                <FcGoogle className="h-3.5 w-3.5" />
+              </span>
+              <span>Sign In</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#0C5C75] group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </button>
+
+          <ThemeSwitcherPill theme={theme} setTheme={setTheme} />
+        </div>
+
+        {/* Mobile Menu Toggle */}
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setOpenAuthDialog(true)}
+            className="p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm active:scale-95 transition-transform"
+          >
+            <span className="flex items-center gap-1.5 rounded-full bg-white text-[#0C5C75] dark:bg-zinc-950 dark:text-[#0C5C75] px-3.5 py-1.5 text-xs font-semibold transition-colors">
+              <span className="h-4 w-4 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
+                <FcGoogle className="h-3 w-3" />
+              </span>
+              <span>Sign In</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-xl border border-border text-[#0C5C75] hover:bg-muted transition"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown */}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 top-16 bg-black/40 backdrop-blur-sm z-30 md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div
+            className="absolute top-full left-0 w-full bg-background border-b border-border flex flex-col gap-2 px-4 py-4 z-40 shadow-xl md:hidden"
+            ref={mobileMenuRef}
+          >
+            <button
+              type="button"
+              onClick={() => scrollToSection("spotlight")}
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
             >
-              {/* Theme Selector Mobile */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    {theme === "light" ? <Sun className="h-5 w-5 text-yellow-500" /> : theme === "dark" ? <Moon className="h-5 w-5 text-gray-300" /> : <Monitor className="h-5 w-5 text-blue-500" />}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-32 flex flex-col space-y-1 text-sm border-gray-200 dark:border-gray-700">
-                  <button onClick={() => setTheme("light")} className="flex items-center gap-2 hover:text-blue-500"><Sun className="h-4 w-4" /> Light</button>
-                  <button onClick={() => setTheme("dark")} className="flex items-center gap-2 hover:text-blue-400"><Moon className="h-4 w-4" /> Dark</button>
-                  <button onClick={() => setTheme("system")} className="flex items-center gap-2 hover:text-green-500"><Monitor className="h-4 w-4" /> System</button>
-                </PopoverContent>
-              </Popover>
+              Destinations
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("how-it-works")}
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+            >
+              How It Works
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("explore")}
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+            >
+              Explore
+            </button>
+            <Link
+              to="/create-trip"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+            >
+              Create Trip
+            </Link>
 
-              {user ? (
-                <>
-                  <a href="/create-trip"><Button variant="outline" className="w-11/12 rounded-full hover:scale-105 transition text-sm">+ Create Trip</Button></a>
-                  <a href="/my-trips"><Button variant="outline" className="w-11/12 rounded-full hover:scale-105 transition text-sm">My Trips</Button></a>
-                  <Button onClick={() => { googleLogout(); localStorage.clear(); setUser(null); setMobileMenuOpen(false); }} variant="outline" className="w-11/12 rounded-full hover:scale-105 transition text-sm">Logout</Button>
-                </>
-              ) : (
-                <Button onClick={login} className="w-11/12 flex items-center gap-2 justify-center rounded-full hover:scale-105 transition text-sm">
-                  <FcGoogle className="h-5 w-5" /> Sign In
-                </Button>
-              )}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                triggerGoogleLogin();
+              }}
+              className="w-full mt-1 p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm active:scale-[0.99] transition-transform"
+            >
+              <span className="w-full py-2 px-4 rounded-full bg-white text-[#0C5C75] dark:bg-zinc-950 dark:text-[#0C5C75] text-sm font-semibold flex items-center gap-2 justify-center transition-colors">
+                <span className="h-5 w-5 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
+                  <FcGoogle className="h-4 w-4" />
+                </span>
+                <span>Sign In With Google</span>
+              </span>
+            </button>
 
-      {/* Sign-In Dialog */}
-      <Dialog open={openDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogDescription className="text-center">
-              <img src="/logo.png" alt="PLANEXA" className="h-10 mx-auto mb-3" />
-              <h2 className="font-bold text-lg mt-3">Sign In With Google</h2>
-              <p className="text-sm text-gray-500">Sign in securely using Google authentication</p>
-              <Button onClick={login} className="w-full mt-5 flex gap-3 items-center justify-center hover:scale-105 transition-transform text-sm sm:text-base">
-                <FcGoogle className="h-6 w-6" /> Sign In With Google
-              </Button>
-            </DialogDescription>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
+            <div className="pt-2 border-t border-border flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Theme</span>
+              <ThemeSwitcherPill theme={theme} setTheme={setTheme} />
+            </div>
+          </div>
+        </>
+      )}
     </header>
   );
 }
