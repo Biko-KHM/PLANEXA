@@ -11,5 +11,9 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+// Only initialize Firebase when real credentials are present
+const hasFirebaseConfig =
+  firebaseConfig.apiKey && firebaseConfig.apiKey !== "''" && firebaseConfig.apiKey !== "";
+
+export const app = hasFirebaseConfig ? initializeApp(firebaseConfig) : null;
+export const db = hasFirebaseConfig ? getFirestore(app) : null;
