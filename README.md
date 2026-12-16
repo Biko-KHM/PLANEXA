@@ -165,16 +165,6 @@ You are free to use, modify, and distribute it with proper attribution.
 
 ---
 
-## 🌟 **Acknowledgements**
-
-Special thanks to the following technologies and APIs:
-
-- 🧠 **Google Gemini AI** – for intelligent trip generation  
-- 🗺️ **Google Places API** – for real-time location suggestions  
-- 🔥 **Firebase** – for backend and data persistence  
-- 🎨 **shadcn/ui & Tailwind CSS** – for sleek and responsive design  
-
----
 
 ## ✈️ **Discover Your Next Adventure**
 
