@@ -84,7 +84,7 @@ function ThemeSwitcherPill({ theme, setTheme }) {
 }
 
 function Header() {
-  const { setOpenAuthDialog, triggerGoogleLogin, theme, setTheme } = useAuth();
+  const { theme, setTheme } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -153,10 +153,10 @@ function Header() {
             />
           </div>
           <div className="flex flex-col">
-            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-[#0C5C75] transition-colors leading-tight">
+            <span className="font-display text-base sm:text-lg font-bold tracking-[0.04em] text-foreground group-hover:text-[#1B9EB2] transition-colors leading-none">
               PLANEXA
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground leading-tight">
+            <span className="font-editorial text-[11px] font-medium tracking-[0.06em] text-foreground/70 dark:text-zinc-400 leading-none mt-1">
               AI Travel Planner
             </span>
           </div>
@@ -167,54 +167,56 @@ function Header() {
           <button
             type="button"
             onClick={() => scrollToSection("spotlight")}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1B9EB2] hover:bg-background/90 transition-all"
           >
             Destinations
           </button>
           <button
             type="button"
             onClick={() => scrollToSection("how-it-works")}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1B9EB2] hover:bg-background/90 transition-all"
           >
             How It Works
           </button>
           <button
             type="button"
             onClick={() => scrollToSection("explore")}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0C5C75] hover:bg-background/90 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1B9EB2] hover:bg-background/90 transition-all"
           >
             Explore
           </button>
           <Link
             to="/create-trip"
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${location.pathname === "/create-trip"
-              ? "bg-[#0C5C75] text-white shadow-sm"
-              : "text-[#0C5C75] bg-background shadow-sm hover:bg-[#0C5C75]/10"
+              ? "bg-[#1B9EB2] text-white shadow-sm"
+              : "text-[#1B9EB2] bg-background shadow-sm hover:bg-[#1B9EB2]/10"
               }`}
           >
             <Compass
               className={`h-3.5 w-3.5 ${location.pathname === "/create-trip"
                 ? "text-white"
-                : "text-[#0C5C75]"
+                : "text-[#1B9EB2]"
                 }`}
             />
             <span>Create Trip</span>
           </Link>
         </nav>
 
-        {/* Right: Google Sign In + Expandable Theme Button After It */}
+        {/* Right: Sign In + Expandable Theme Button After It */}
         <div className="hidden md:flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setOpenAuthDialog(true)}
-            className="group p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm hover:shadow-md hover:shadow-[#0C5C75]/20 transition-all active:scale-95"
+            onClick={() =>
+              navigate("/login", { state: { from: location.pathname } })
+            }
+            className="group p-[1.5px] rounded-full bg-[#1B9EB2] shadow-sm hover:shadow-md hover:shadow-[#1B9EB2]/20 transition-all active:scale-95"
           >
-            <span className="flex items-center gap-2 rounded-full bg-white text-[#0C5C75] hover:bg-zinc-50 dark:bg-zinc-950 dark:text-[#0C5C75] dark:hover:bg-zinc-900 px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors">
+            <span className="flex items-center gap-2 rounded-full bg-white text-[#1B9EB2] hover:bg-zinc-50 dark:bg-zinc-950 dark:text-[#1B9EB2] dark:hover:bg-zinc-900 px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors">
               <span className="h-5 w-5 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
                 <FcGoogle className="h-3.5 w-3.5" />
               </span>
               <span>Sign In</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#0C5C75] group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#1B9EB2] group-hover:translate-x-0.5 transition-transform" />
             </span>
           </button>
 
@@ -225,10 +227,12 @@ function Header() {
         <div className="md:hidden flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setOpenAuthDialog(true)}
-            className="p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm active:scale-95 transition-transform"
+            onClick={() =>
+              navigate("/login", { state: { from: location.pathname } })
+            }
+            className="p-[1.5px] rounded-full bg-[#1B9EB2] shadow-sm active:scale-95 transition-transform"
           >
-            <span className="flex items-center gap-1.5 rounded-full bg-white text-[#0C5C75] dark:bg-zinc-950 dark:text-[#0C5C75] px-3.5 py-1.5 text-xs font-semibold transition-colors">
+            <span className="flex items-center gap-1.5 rounded-full bg-white text-[#1B9EB2] dark:bg-zinc-950 dark:text-[#1B9EB2] px-3.5 py-1.5 text-xs font-semibold transition-colors">
               <span className="h-4 w-4 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
                 <FcGoogle className="h-3 w-3" />
               </span>
@@ -238,7 +242,7 @@ function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl border border-border text-[#0C5C75] hover:bg-muted transition"
+            className="p-2 rounded-xl border border-border text-[#1B9EB2] hover:bg-muted transition"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (
@@ -264,28 +268,28 @@ function Header() {
             <button
               type="button"
               onClick={() => scrollToSection("spotlight")}
-              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#1B9EB2] hover:bg-muted transition"
             >
               Destinations
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("how-it-works")}
-              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#1B9EB2] hover:bg-muted transition"
             >
               How It Works
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("explore")}
-              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+              className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#1B9EB2] hover:bg-muted transition"
             >
               Explore
             </button>
             <Link
               to="/create-trip"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full px-3 py-2 rounded-xl text-sm font-semibold text-[#0C5C75] hover:bg-muted transition"
+              className="w-full px-3 py-2 rounded-xl text-sm font-semibold text-[#1B9EB2] hover:bg-muted transition"
             >
               Create Trip
             </Link>
@@ -294,15 +298,15 @@ function Header() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                triggerGoogleLogin();
+                navigate("/login", { state: { from: location.pathname } });
               }}
-              className="w-full mt-1 p-[1.5px] rounded-full bg-[#0C5C75] shadow-sm active:scale-[0.99] transition-transform"
+              className="w-full mt-1 p-[1.5px] rounded-full bg-[#1B9EB2] shadow-sm active:scale-[0.99] transition-transform"
             >
-              <span className="w-full py-2 px-4 rounded-full bg-white text-[#0C5C75] dark:bg-zinc-950 dark:text-[#0C5C75] text-sm font-semibold flex items-center gap-2 justify-center transition-colors">
+              <span className="w-full py-2 px-4 rounded-full bg-white text-[#1B9EB2] dark:bg-zinc-950 dark:text-[#1B9EB2] text-sm font-semibold flex items-center gap-2 justify-center transition-colors">
                 <span className="h-5 w-5 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
                   <FcGoogle className="h-4 w-4" />
                 </span>
-                <span>Sign In With Google</span>
+                <span>Sign In or Create Account</span>
               </span>
             </button>
 

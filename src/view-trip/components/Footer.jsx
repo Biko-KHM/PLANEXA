@@ -1,13 +1,8 @@
 import React from "react";
+import SiteFooter from "@/components/custom/SiteFooter";
 
 function Footer() {
-  return (
-    <div className="my-7">
-      <h2 className="text-center text-gray-400">
-        Created By Dev. Bikila Keneni
-      </h2>
-    </div>
-  );
+  return <SiteFooter compact />;
 }
 
 export default Footer;
