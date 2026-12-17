@@ -30,6 +30,8 @@ function UserTripCardItem({ trip, compact = false, variant = "standard" }) {
               e.currentTarget.src = "/placeholder.jpg";
             }}
             alt={trip?.userSelection?.location?.label || "Trip destination"}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
@@ -78,6 +80,8 @@ function UserTripCardItem({ trip, compact = false, variant = "standard" }) {
               e.currentTarget.src = "/placeholder.jpg";
             }}
             alt={trip?.userSelection?.location?.label || "Trip destination"}
+            loading="lazy"
+            decoding="async"
             className={`object-cover w-full rounded-lg hover:scale-105 transition-transform duration-500 ${
               compact ? "h-[136px]" : "h-[220px]"
             }`}

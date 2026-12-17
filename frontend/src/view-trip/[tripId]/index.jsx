@@ -1,5 +1,4 @@
-import { db } from "@/service/firebaseConfig";
-import { doc, getDoc } from "firebase/firestore";
+import { getTripByIdCached } from "@/service/historyService";
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -10,25 +9,17 @@ import Footer from "../components/Footer";
 import { useAuth } from "@/context/auth-context";
 
 function Viewtrip() {
-  const { user } = useAuth();
+  const { user, userTrips } = useAuth();
   const { tripId } = useParams();
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const GetTripData = useCallback(async () => {
-    if (!db) {
-      toast.error("Firebase is not configured.");
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
-      const docRef = doc(db, "AITrips", tripId);
-      const docSnap = await getDoc(docRef);
-
-      if (docSnap.exists()) {
-        setTrip(docSnap.data());
+      const found = await getTripByIdCached(tripId, userTrips);
+      if (found) {
+        setTrip(found);
       } else {
         toast("No trip found!");
       }
@@ -38,7 +29,7 @@ function Viewtrip() {
     } finally {
       setLoading(false);
     }
-  }, [tripId]);
+  }, [tripId, userTrips]);
 
   useEffect(() => {
     if (tripId) {
@@ -50,7 +41,7 @@ function Viewtrip() {
     return (
       <div
         className={`${
-          user ? "pt-14 md:pt-8" : "pt-8"
+          user ? "pt-4 md:pt-6" : "pt-8"
         } p-6 sm:p-10 md:px-14 lg:px-24 xl:px-36 max-w-6xl mx-auto space-y-6`}
       >
         <div className="h-[340px] w-full bg-muted animate-pulse rounded-xl" />

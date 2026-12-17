@@ -33,6 +33,8 @@ function PlaceCardItem({ place }) {
             e.currentTarget.src = "/placeholder.jpg";
           }}
           alt={place?.placeName || "Place"}
+          loading="lazy"
+          decoding="async"
           className="w-[130px] h-[130px] shrink-0 rounded-xl object-cover"
         />
         <div>

@@ -15,6 +15,8 @@ import {
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   MapPin,
   Search,
@@ -23,6 +25,7 @@ import {
 } from "lucide-react";
 
 const BUDGET_FILTERS = ["All", "Cheap", "Moderate", "Luxury"];
+const EXPLORE_PAGE_SIZE = 6;
 
 function ExplorePhoto({ label, coords, fallback, alt, className }) {
   const [src, setSrc] = useState(fallback || "/placeholder.jpg");
@@ -48,6 +51,7 @@ function ExplorePhoto({ label, coords, fallback, alt, className }) {
         e.currentTarget.src = fallback || "/placeholder.jpg";
       }}
       alt={alt || label}
+      loading="lazy"
       decoding="async"
       className={className}
     />
@@ -65,6 +69,7 @@ function Explore() {
 
   const [budgetFilter, setBudgetFilter] = useState("All");
   const [preferredDays, setPreferredDays] = useState(4);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const searchWrapRef = useRef(null);
   const skipAutocompleteRef = useRef(false);
@@ -150,6 +155,16 @@ function Explore() {
     if (budgetFilter === "All") return destinations;
     return destinations.filter((item) => item.budget === budgetFilter);
   }, [destinations, budgetFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(visibleDestinations.length / EXPLORE_PAGE_SIZE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedDestinations = useMemo(() => {
+    const start = (safePage - 1) * EXPLORE_PAGE_SIZE;
+    return visibleDestinations.slice(start, start + EXPLORE_PAGE_SIZE);
+  }, [visibleDestinations, safePage]);
 
   const handlePlanSubmit = async (e) => {
     e.preventDefault();
@@ -297,7 +312,10 @@ function Explore() {
             <button
               key={tier}
               type="button"
-              onClick={() => setBudgetFilter(tier)}
+              onClick={() => {
+                setBudgetFilter(tier);
+                setCurrentPage(1);
+              }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 budgetFilter === tier
                   ? "bg-[#267A88] text-white shadow-sm"
@@ -327,7 +345,7 @@ function Explore() {
 
       {/* Destinations Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {visibleDestinations.map((item) => (
+        {paginatedDestinations.map((item) => (
           <div
             key={item.id}
             className="group rounded-3xl border border-slate-200/85 dark:border-zinc-800 bg-card overflow-hidden shadow-sm hover:shadow-xl hover:border-[#1B9EB2]/50 transition-all duration-300 flex flex-col justify-between"
@@ -388,6 +406,42 @@ function Explore() {
           </div>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/70">
+          <p className="font-mono text-xs text-muted-foreground">
+            Showing {(safePage - 1) * EXPLORE_PAGE_SIZE + 1}–
+            {Math.min(
+              safePage * EXPLORE_PAGE_SIZE,
+              visibleDestinations.length
+            )}{" "}
+            of {visibleDestinations.length} destinations
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="h-9 px-3 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:border-[#1B9EB2] disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Prev</span>
+            </button>
+            <span className="font-mono text-xs font-semibold px-2">
+              {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="h-9 px-3.5 rounded-full bg-[#267A88] hover:bg-[#1B9EB2] text-white text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors"
+            >
+              <span>Next</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -40,6 +40,8 @@ function HotelCardItem({ hotel }) {
               e.currentTarget.src = "/placeholder.jpg";
             }}
             alt={hotel?.hotelName || "Hotel"}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
