@@ -91,6 +91,7 @@ function DestinationPhoto({
   fallback,
   preferFallback = false,
   avoidMapFallback = false,
+  loading = "lazy",
   alt,
   className,
 }) {
@@ -126,6 +127,7 @@ function DestinationPhoto({
         e.currentTarget.src = fallback || "/placeholder.jpg";
       }}
       alt={alt || label}
+      loading={loading}
       decoding="async"
       className={className}
     />
@@ -136,7 +138,13 @@ function Dashboard() {
   const {
     user,
     userTrips,
+    hasMoreTrips,
+    loadingMoreTrips,
+    loadMoreTrips,
     searchHistory,
+    hasMoreHistory,
+    loadingMoreHistory,
+    loadMoreHistory,
     recordSearch,
     removeSearchItem,
     clearSearches,
@@ -158,7 +166,66 @@ function Dashboard() {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [spotlightPaused, setSpotlightPaused] = useState(false);
   const [cardsTab, setCardsTab] = useState("popular");
+  const [cardsPage, setCardsPage] = useState(0);
   const [railTab, setRailTab] = useState("destinations");
+  const [railDestLimit, setRailDestLimit] = useState(5);
+  const [railHistoryLimit, setRailHistoryLimit] = useState(5);
+
+  const favStorageKey = user?.email
+    ? `planexa_favorites_${user.email.toLowerCase()}`
+    : null;
+
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    if (!favStorageKey) return [];
+    try {
+      const raw = localStorage.getItem(favStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (!favStorageKey) {
+      setFavoriteIds([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(favStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setFavoriteIds(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setFavoriteIds([]);
+    }
+  }, [favStorageKey]);
+
+  const isFavorite = (item) => {
+    const key = String(item?.id || item?.label || "");
+    return Boolean(key) && favoriteIds.includes(key);
+  };
+
+  const toggleFavorite = (item, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const key = String(item?.id || item?.label || "");
+    if (!key) return;
+    setFavoriteIds((prev) => {
+      const next = prev.includes(key)
+        ? prev.filter((id) => id !== key)
+        : [...prev, key];
+      if (favStorageKey) {
+        try {
+          localStorage.setItem(favStorageKey, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+      return next;
+    });
+  };
 
   const today = useMemo(() => new Date(), []);
   const [calMonth, setCalMonth] = useState(today.getMonth());
@@ -409,10 +476,27 @@ function Dashboard() {
     );
   }
 
-  const displayedBottomCards =
+  const activeBottomList =
     cardsTab === "saved" && savedTripItems.length > 0
-      ? savedTripItems.slice(0, 3)
-      : curatedCatalog.slice(0, 3);
+      ? savedTripItems
+      : curatedCatalog;
+  const bottomPageCount = Math.max(1, Math.ceil(activeBottomList.length / 3));
+  const safeBottomPage = Math.min(cardsPage, bottomPageCount - 1);
+  const displayedBottomCards = activeBottomList.slice(
+    safeBottomPage * 3,
+    safeBottomPage * 3 + 3
+  );
+
+  const displayedRailDestinations = (
+    savedTripItems.length > 0 ? savedTripItems : curatedCatalog
+  ).slice(0, railDestLimit);
+  const hasMoreRailDestinations =
+    savedTripItems.length > 0
+      ? savedTripItems.length > railDestLimit || hasMoreTrips
+      : curatedCatalog.length > railDestLimit;
+  const displayedRailHistory = searchHistory.slice(0, railHistoryLimit);
+  const hasMoreRailHistory =
+    searchHistory.length > railHistoryLimit || hasMoreHistory;
 
   return (
     <div className="w-full lg:h-screen lg:overflow-hidden">
@@ -686,19 +770,42 @@ function Dashboard() {
                       preferFallback={activeSpotlight.preferFallback}
                       avoidMapFallback={activeSpotlight.avoidMapFallback}
                       alt={activeSpotlight.title}
+                      loading="eager"
                       className="h-full w-full object-cover"
                     />
                   </Motion.div>
                 </AnimatePresence>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 pointer-events-none" />
 
-                <span className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-white/95 shadow-md flex items-center justify-center">
-                  {activeSpotlight.isSavedTrip ? (
+                {activeSpotlight.isSavedTrip ? (
+                  <span className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-white/95 shadow-md flex items-center justify-center">
                     <BookmarkCheck className="h-3.5 w-3.5 text-[#1B9EB2]" />
-                  ) : (
-                    <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" />
-                  )}
-                </span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavorite(activeSpotlight, e)}
+                    aria-label={
+                      isFavorite(activeSpotlight)
+                        ? `Remove ${activeSpotlight.title} from favorites`
+                        : `Save ${activeSpotlight.title} to favorites`
+                    }
+                    title={
+                      isFavorite(activeSpotlight)
+                        ? "Remove favorite"
+                        : "Save favorite"
+                    }
+                    className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-105 transition-transform"
+                  >
+                    <Heart
+                      className={`h-3.5 w-3.5 transition-colors ${
+                        isFavorite(activeSpotlight)
+                          ? "text-rose-500 fill-rose-500"
+                          : "text-slate-600 hover:text-rose-500"
+                      }`}
+                    />
+                  </button>
+                )}
 
                 {/* Bottom Frosted Mini Scenic Strip linked dynamically to spotlight slides */}
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 rounded-xl bg-white/25 dark:bg-black/45 backdrop-blur-md border border-white/35 p-1 grid grid-cols-4 gap-1">
@@ -812,7 +919,10 @@ function Dashboard() {
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <button
                     type="button"
-                    onClick={() => setCardsTab("popular")}
+                    onClick={() => {
+                      setCardsTab("popular");
+                      setCardsPage(0);
+                    }}
                     className={`font-display text-[13px] sm:text-base font-bold whitespace-nowrap transition-colors ${
                       cardsTab === "popular"
                         ? "text-foreground"
@@ -824,24 +934,65 @@ function Dashboard() {
                   <span className="text-border">/</span>
                   <button
                     type="button"
-                    onClick={() => setCardsTab("saved")}
+                    onClick={() => {
+                      setCardsTab("saved");
+                      setCardsPage(0);
+                    }}
                     className={`font-display text-[13px] sm:text-base font-bold whitespace-nowrap transition-colors ${
                       cardsTab === "saved"
                         ? "text-[#1B9EB2]"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    My Trips ({stats.tripsCount})
+                    My Trips ({stats.tripsCount}{hasMoreTrips ? "+" : ""})
                   </button>
                 </div>
 
-                <Link
-                  to={cardsTab === "saved" ? "/my-trips" : "/explore"}
-                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  <span>Show all</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  {(bottomPageCount > 1 ||
+                    (cardsTab === "saved" && hasMoreTrips)) && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={safeBottomPage <= 0}
+                        onClick={() =>
+                          setCardsPage((prev) => Math.max(0, prev - 1))
+                        }
+                        aria-label="Previous cards page"
+                        className="h-6 w-6 rounded-full border border-border bg-card flex items-center justify-center text-foreground hover:border-[#1B9EB2] disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          safeBottomPage >= bottomPageCount - 1 &&
+                          !(cardsTab === "saved" && hasMoreTrips)
+                        }
+                        onClick={async () => {
+                          if (safeBottomPage < bottomPageCount - 1) {
+                            setCardsPage(safeBottomPage + 1);
+                          } else if (cardsTab === "saved" && hasMoreTrips) {
+                            await loadMoreTrips();
+                            setCardsPage(safeBottomPage + 1);
+                          }
+                        }}
+                        aria-label="Next cards page"
+                        className="h-6 w-6 rounded-full border border-border bg-card flex items-center justify-center text-foreground hover:border-[#1B9EB2] disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  <Link
+                    to={cardsTab === "saved" ? "/my-trips" : "/explore"}
+                    className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  >
+                    <span>Show all</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -880,11 +1031,26 @@ function Dashboard() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => handleOpenDestination(item)}
-                          title={`Plan ${item.title}`}
+                          onClick={(e) => toggleFavorite(item, e)}
+                          aria-label={
+                            isFavorite(item)
+                              ? `Remove ${item.title} from favorites`
+                              : `Save ${item.title} to favorites`
+                          }
+                          title={
+                            isFavorite(item)
+                              ? "Remove favorite"
+                              : "Save favorite"
+                          }
                           className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-105 transition-transform"
                         >
-                          <Heart className="h-3 w-3 text-rose-500 fill-rose-500" />
+                          <Heart
+                            className={`h-3 w-3 transition-colors ${
+                              isFavorite(item)
+                                ? "text-rose-500 fill-rose-500"
+                                : "text-slate-600 hover:text-rose-500"
+                            }`}
+                          />
                         </button>
                       )}
                     </div>
@@ -1095,10 +1261,7 @@ function Dashboard() {
 
               {railTab === "destinations" ? (
                 <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
-                  {(savedTripItems.length > 0
-                    ? savedTripItems
-                    : curatedCatalog.slice(0, 4)
-                  ).map((item, idx) => (
+                  {displayedRailDestinations.map((item, idx) => (
                     <div
                       key={item.id}
                       className="group flex items-center gap-2.5 rounded-xl p-1 hover:bg-muted/60 transition-colors"
@@ -1147,6 +1310,26 @@ function Dashboard() {
                       )}
                     </div>
                   ))}
+
+                  {hasMoreRailDestinations && (
+                    <button
+                      type="button"
+                      disabled={loadingMoreTrips}
+                      onClick={async () => {
+                        if (
+                          savedTripItems.length > 0 &&
+                          railDestLimit >= savedTripItems.length &&
+                          hasMoreTrips
+                        ) {
+                          await loadMoreTrips();
+                        }
+                        setRailDestLimit((prev) => prev + 5);
+                      }}
+                      className="w-full py-1.5 rounded-xl border border-border/70 text-[11px] font-semibold text-[#1B9EB2] hover:bg-muted/60 transition-colors"
+                    >
+                      {loadingMoreTrips ? "Loading..." : "Show more"}
+                    </button>
+                  )}
                 </div>
               ) : searchHistory.length === 0 ? (
                 <p className="text-xs text-muted-foreground py-4 leading-relaxed">
@@ -1156,7 +1339,7 @@ function Dashboard() {
                 </p>
               ) : (
                 <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
-                  {searchHistory.map((item, idx) => (
+                  {displayedRailHistory.map((item, idx) => (
                     <div
                       key={item.id}
                       className="group flex items-center gap-2.5 rounded-xl p-1 hover:bg-muted/60 transition-colors"
@@ -1200,6 +1383,25 @@ function Dashboard() {
                       </button>
                     </div>
                   ))}
+
+                  {hasMoreRailHistory && (
+                    <button
+                      type="button"
+                      disabled={loadingMoreHistory}
+                      onClick={async () => {
+                        if (
+                          railHistoryLimit >= searchHistory.length &&
+                          hasMoreHistory
+                        ) {
+                          await loadMoreHistory();
+                        }
+                        setRailHistoryLimit((prev) => prev + 5);
+                      }}
+                      className="w-full py-1.5 rounded-xl border border-border/70 text-[11px] font-semibold text-[#1B9EB2] hover:bg-muted/60 transition-colors"
+                    >
+                      {loadingMoreHistory ? "Loading..." : "Load earlier"}
+                    </button>
+                  )}
                 </div>
               )}
             </div>
