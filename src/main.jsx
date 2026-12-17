@@ -12,6 +12,8 @@ const CreateTrip = lazy(() => import("./create-trip/index.jsx"));
 const Viewtrip = lazy(() => import("./view-trip/[tripId]/index.jsx"));
 const MyTrips = lazy(() => import("./my-trips/index.jsx"));
 const Dashboard = lazy(() => import("./dashboard/index.jsx"));
+const LoginPage = lazy(() => import("./login/index.jsx"));
+const Explore = lazy(() => import("./explore/index.jsx"));
 
 const routeFallback = (
   <div className="min-h-[65vh] w-full flex items-center justify-center">
@@ -47,6 +49,14 @@ const router = createBrowserRouter([
         path: "/my-trips",
         element: withRouteSuspense(<MyTrips />),
       },
+      {
+        path: "/login",
+        element: withRouteSuspense(<LoginPage />),
+      },
+      {
+        path: "/explore",
+        element: withRouteSuspense(<Explore />),
+      },
     ],
   },
 ]);
@@ -54,7 +64,7 @@ const router = createBrowserRouter([
 // Use a placeholder when no real OAuth client ID is configured (dev mode)
 const googleClientId =
   import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID &&
-  import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID !== "''"
+    import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID !== "''"
     ? import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID
     : "placeholder-client-id.apps.googleusercontent.com";
 
