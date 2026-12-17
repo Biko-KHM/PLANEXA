@@ -23,8 +23,8 @@ function LoginPage() {
   }, [user, navigate, redirectTo]);
 
   return (
-    <div className="min-h-screen w-full bg-muted/35 dark:bg-zinc-950 p-2.5 sm:p-6 lg:p-8 flex items-center justify-center">
-      <div className="w-full max-w-6xl rounded-2xl sm:rounded-[28px] lg:rounded-[36px] border border-border/80 bg-background shadow-[0_28px_70px_-24px_rgba(15,23,42,0.18)] dark:shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] overflow-hidden">
+    <div className="min-h-[100dvh] w-full bg-background sm:bg-muted/35 sm:dark:bg-zinc-950 p-0 sm:p-6 lg:p-8 flex flex-col sm:items-center sm:justify-center">
+      <div className="w-full flex-1 sm:flex-none flex flex-col max-w-6xl rounded-none sm:rounded-[28px] lg:rounded-[36px] border-0 sm:border sm:border-border/80 bg-background sm:shadow-[0_28px_70px_-24px_rgba(15,23,42,0.18)] sm:dark:shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] overflow-hidden">
         <AuthExperience
           variant="page"
           initialMode={initialMode}

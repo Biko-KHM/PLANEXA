@@ -115,22 +115,35 @@ function AuthExperience({
 
   const surfaceBgClass = isModal ? "bg-card" : "bg-background";
   const waveFillClass = isModal ? "text-card" : "text-background";
+  const rootLayoutClass = isModal
+    ? ""
+    : "flex-1 lg:flex-none min-h-[100dvh] sm:min-h-0 grid-rows-[auto_1fr] lg:grid-rows-1";
 
   return (
     <div
-      className={`grid grid-cols-1 lg:grid-cols-12 items-stretch ${surfaceBgClass} text-foreground`}
+      className={`grid grid-cols-1 lg:grid-cols-12 items-stretch ${rootLayoutClass} ${surfaceBgClass} text-foreground`}
     >
       {/* Mobile Scenic Header */}
-      <div className="lg:hidden relative h-44 sm:h-56 overflow-hidden bg-zinc-900">
+      <div
+        className={`lg:hidden relative overflow-hidden bg-zinc-900 ${
+          isModal
+            ? "h-44 sm:h-56"
+            : "h-[36dvh] min-h-[255px] max-h-[330px] sm:h-64"
+        }`}
+      >
         <img
           src="/wonchi2.webp"
           alt="Wonchi Crater Lake Shoreline"
           decoding="async"
-          className="h-full w-full object-cover object-center contrast-[1.05] saturate-[1.08]"
+          className="h-full w-full object-cover object-[50%_58%] contrast-[1.05] saturate-[1.08]"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/15" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/15" />
 
-        <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2 text-white">
+        <div
+          className={`absolute inset-x-4 flex items-center justify-between gap-2 text-white ${
+            isModal ? "top-3" : "top-4"
+          }`}
+        >
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-xl bg-black/35 backdrop-blur-md px-2.5 py-1 border border-white/25"
@@ -161,7 +174,7 @@ function AuthExperience({
           viewBox="0 0 400 28"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-px inset-x-0 w-full h-6 ${waveFillClass}`}
+          className={`pointer-events-none absolute -bottom-px inset-x-0 w-full h-7 sm:h-6 ${waveFillClass}`}
         >
           <path
             d="M0,28 L0,16 C68,2 142,24 218,12 C288,1 348,18 400,8 L400,28 Z"
@@ -181,10 +194,10 @@ function AuthExperience({
       {/* Left Interactive Form Column */}
       <div
         className={`lg:col-span-7 flex flex-col justify-between ${
-          isModal ? "p-5 sm:p-8" : "p-4 sm:p-8 lg:p-12"
+          isModal ? "p-5 sm:p-8" : "px-5 pt-1.5 pb-5 sm:p-8 lg:p-12"
         }`}
       >
-        <div>
+        <div className="w-full max-w-lg mx-auto lg:mx-0">
           {/* Integrated Brand & Quick Mode Bar (Desktop Page View) */}
           {!isModal && (
             <div className="hidden lg:flex items-center justify-between gap-4 mb-7">
@@ -235,7 +248,7 @@ function AuthExperience({
           )}
 
           {/* Compact Mobile Mode Switcher */}
-          <div className="lg:hidden grid grid-cols-2 rounded-xl bg-muted p-1 border border-border/60 mb-4 max-w-lg">
+          <div className="lg:hidden grid grid-cols-2 rounded-xl bg-muted p-1 border border-border/60 mb-3.5 sm:mb-4">
             <button
               type="button"
               onClick={() => switchMode("login")}
@@ -303,9 +316,9 @@ function AuthExperience({
           </div>
 
           {/* Email + Google Auth Form */}
-          <form onSubmit={handleSubmit} className="mt-4 sm:mt-6 space-y-2.5 sm:space-y-3.5 max-w-lg">
+          <form onSubmit={handleSubmit} className="mt-3.5 sm:mt-6 space-y-2.5 sm:space-y-3.5">
             {mode === "signup" && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 <AuthInputField
                   id={`auth-first-${variant}`}
                   label="First name"
@@ -417,7 +430,7 @@ function AuthExperience({
         </div>
 
         {/* Account Feature Details (Desktop/Tablet) & Compact Security Notice */}
-        <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-border/70 max-w-lg space-y-3">
+        <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-5 border-t border-border/70 w-full max-w-lg mx-auto lg:mx-0 space-y-3">
           <div className="hidden sm:grid sm:grid-cols-3 gap-2.5">
             {AUTH_HIGHLIGHTS.map((item) => {
               const IconComp = item.icon;
