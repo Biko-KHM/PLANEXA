@@ -26,7 +26,10 @@ function isAllowedOrigin(origin) {
     return true;
   }
 
-  if (env.allowVercelPreviews && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+  if (
+    env.allowVercelPreviews &&
+    /^https:\/\/[a-z0-9.-]+\.vercel\.app$/i.test(normalized)
+  ) {
     return true;
   }
 
