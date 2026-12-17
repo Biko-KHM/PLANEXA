@@ -102,7 +102,9 @@ function DestinationPhoto({
     let active = true;
     getPlacePhotoUrl(label, coords).then((url) => {
       const isMapFallback =
-        typeof url === "string" && url.includes("api.mapbox.com/styles");
+        typeof url === "string" &&
+        (url.includes("api.mapbox.com/styles") ||
+          url.includes("/api/places/static-map"));
       if (
         active &&
         url &&

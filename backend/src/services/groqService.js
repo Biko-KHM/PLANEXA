@@ -1,21 +1,16 @@
 import axios from "axios";
+import { env } from "../config/env.js";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+
 const GROQ_MODELS = [
-  import.meta.env.VITE_GROQ_MODEL?.trim(),
+  env.groqModel,
   "openai/gpt-oss-120b",
   "openai/gpt-oss-20b",
   "qwen/qwen3.8-27b",
 ].filter(
-  (model, index, arr) =>
-    Boolean(model) && model !== "''" && arr.indexOf(model) === index
+  (model, index, arr) => Boolean(model) && arr.indexOf(model) === index
 );
-
-const getGroqApiKey = () => {
-  const key = import.meta.env.VITE_GROQ_API_KEY?.trim();
-  if (!key || key === "''") return "";
-  return key;
-};
 
 const SYSTEM_PROMPT = `You are an expert AI travel planner. Always return a single valid JSON object and nothing else (no markdown fences, no commentary).
 Follow this exact JSON schema:
@@ -50,9 +45,9 @@ Follow this exact JSON schema:
 }
 Include 3 to 4 realistic hotels matching the requested budget, and generate one itinerary entry per requested day ("Day 1", "Day 2", etc.) with 3 to 5 activities per day and realistic latitude/longitude coordinates in "geoCoordinates".`;
 
-export const parseTripJson = (rawText) => {
+export function parseTripJson(rawText) {
   if (!rawText || typeof rawText !== "string") {
-    throw new Error("Empty response from Groq AI.");
+    throw new Error("Empty response from AI planner.");
   }
   const cleaned = rawText
     .trim()
@@ -60,15 +55,31 @@ export const parseTripJson = (rawText) => {
     .replace(/\s*```$/i, "")
     .trim();
   return JSON.parse(cleaned);
-};
+}
 
-export const generateTripPlan = async (prompt) => {
-  const apiKey = getGroqApiKey();
-  if (!apiKey) {
-    throw new Error(
-      "Missing VITE_GROQ_API_KEY in .env. Add your Groq API key and try again."
+export function buildTripPrompt({ location, totalDays, traveler, budget }) {
+  return `Generate Travel Plan for Location : ${location}, for ${totalDays} Days for ${traveler} with a ${budget} budget, give me Hotels options list with HotelName, Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with placeName, Place Details, Place Image Url, Geo Coordinates, Place address, ticket Pricing, Time travel each of the location for ${totalDays} days with each day plan with best time to visit in JSON format.`;
+}
+
+export async function generateTripPlan({
+  prompt,
+  location,
+  totalDays,
+  traveler,
+  budget,
+}) {
+  if (!env.groqApiKey) {
+    const error = new Error(
+      "Missing GROQ_API_KEY in backend environment configuration."
     );
+    error.statusCode = 500;
+    throw error;
   }
+
+  const resolvedPrompt =
+    typeof prompt === "string" && prompt.trim()
+      ? prompt.trim()
+      : buildTripPrompt({ location, totalDays, traveler, budget });
 
   let lastError;
   for (const model of GROQ_MODELS) {
@@ -82,39 +93,47 @@ export const generateTripPlan = async (prompt) => {
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: prompt },
+            { role: "user", content: resolvedPrompt },
           ],
         },
         {
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
+            Authorization: `Bearer ${env.groqApiKey}`,
           },
+          timeout: 45000,
         }
       );
 
       const content = response?.data?.choices?.[0]?.message?.content;
-      if (content) return content;
+      if (content) {
+        const tripData = parseTripJson(content);
+        return {
+          rawText: content,
+          tripData,
+          model,
+        };
+      }
     } catch (err) {
       lastError = err;
       const status = err?.response?.status;
       if (status !== 404 && status !== 429) {
-        throw err;
+        const message =
+          err?.response?.data?.error?.message ||
+          err?.message ||
+          "Failed to generate itinerary.";
+        const apiError = new Error(message);
+        apiError.statusCode = status || 502;
+        throw apiError;
       }
     }
   }
 
-  throw lastError || new Error("Groq returned an empty completion.");
-};
-
-// Compatibility wrapper matching the previous chatSession.sendMessage API
-export const chatSession = {
-  sendMessage: async (prompt) => {
-    const content = await generateTripPlan(prompt);
-    return {
-      response: {
-        text: () => content,
-      },
-    };
-  },
-};
+  const fallbackError = new Error(
+    lastError?.response?.data?.error?.message ||
+      lastError?.message ||
+      "AI planner returned an empty response."
+  );
+  fallbackError.statusCode = lastError?.response?.status || 502;
+  throw fallbackError;
+}

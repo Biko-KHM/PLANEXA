@@ -1,0 +1,21 @@
+{
+  "name": "planexa-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Planexa API server for itinerary generation and location services",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "planexa-monorepo": "file:.."
+  }
+}

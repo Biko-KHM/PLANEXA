@@ -160,7 +160,8 @@ function CreateTrip() {
           active &&
           url &&
           url !== "/placeholder.jpg" &&
-          !url.includes("api.mapbox.com")
+          !url.includes("api.mapbox.com") &&
+          !url.includes("/api/places/static-map")
         ) {
           setPreviewPhoto(url);
         }
