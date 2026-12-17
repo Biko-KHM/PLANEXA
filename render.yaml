@@ -20,3 +20,5 @@ services:
         value: openai/gpt-oss-120b
       - key: MAPBOX_ACCESS_TOKEN
         sync: false
+      - key: REDIS_URL
+        sync: false

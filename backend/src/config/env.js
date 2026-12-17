@@ -27,4 +27,5 @@ export const env = {
   groqApiKey: cleanEnvValue(process.env.GROQ_API_KEY),
   groqModel: cleanEnvValue(process.env.GROQ_MODEL),
   mapboxToken: cleanEnvValue(process.env.MAPBOX_ACCESS_TOKEN),
+  redisUrl: cleanEnvValue(process.env.REDIS_URL),
 };

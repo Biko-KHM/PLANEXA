@@ -1,3 +1,4 @@
+import compression from "compression";
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
@@ -6,6 +7,7 @@ import placeRoutes from "./routes/placeRoutes.js";
 import tripRoutes from "./routes/tripRoutes.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 const DEV_LOCAL_ORIGINS = [
   "http://localhost:5173",
@@ -36,6 +38,7 @@ function isAllowedOrigin(origin) {
   return false;
 }
 
+app.use(compression());
 app.use(
   cors({
     origin(origin, callback) {
@@ -46,6 +49,7 @@ app.use(
     },
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    exposedHeaders: ["X-Cache", "X-Cache-Source"],
   })
 );
 
