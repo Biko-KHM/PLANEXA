@@ -960,32 +960,32 @@ function ShowcaseSections() {
               dashboard.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-[260px] sm:max-w-[480px] pt-1">
               <Link
                 to="/create-trip"
-                className="inline-flex items-center gap-3 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white pl-6 pr-2 py-2 text-sm font-semibold shadow-lg shadow-[#1B9EB2]/25 transition-colors"
+                className="w-full h-10 inline-flex items-center justify-center gap-2.5 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-4 text-xs font-semibold whitespace-nowrap shadow-md shadow-[#1B9EB2]/20 transition-colors"
               >
                 <span>Start Planning Free</span>
-                <span className="h-8 w-8 rounded-full bg-white text-[#1B9EB2] flex items-center justify-center">
-                  <ArrowRight className="h-4 w-4" />
+                <span className="h-6 w-6 rounded-full bg-white text-[#1B9EB2] flex items-center justify-center shrink-0">
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
 
               {user ? (
-                <Link to="/dashboard">
+                <Link to="/dashboard" className="w-full">
                   <Button
                     variant="outline"
-                    className="rounded-full px-6 h-12 text-sm font-semibold border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2] gap-2"
+                    className="w-full h-10 rounded-full px-4 text-xs font-semibold whitespace-nowrap border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2] gap-2"
                   >
-                    <LayoutDashboard className="h-4 w-4 text-[#1B9EB2]" />
+                    <LayoutDashboard className="h-3.5 w-3.5 text-[#1B9EB2] shrink-0" />
                     <span>Go to Dashboard</span>
                   </Button>
                 </Link>
               ) : (
-                <Link to="/login">
+                <Link to="/login" className="w-full">
                   <Button
                     variant="outline"
-                    className="rounded-full px-6 h-12 text-sm font-semibold border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2]"
+                    className="w-full h-10 rounded-full px-4 text-xs font-semibold whitespace-nowrap border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2]"
                   >
                     Sign In With Email or Google
                   </Button>

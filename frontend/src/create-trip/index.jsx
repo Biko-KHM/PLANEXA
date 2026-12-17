@@ -406,7 +406,7 @@ function CreateTrip() {
   return (
     <div
       className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 ${
-        user ? "pt-14 md:pt-5" : "pt-6 md:pt-8"
+        user ? "pt-4 md:pt-5" : "pt-6 md:pt-8"
       }`}
     >
       {/* Structured Header & Completion Strip */}
@@ -749,10 +749,10 @@ function CreateTrip() {
                     key={item.id}
                     type="button"
                     onClick={() => handleInputChange("budget", item.title)}
-                    className={`group text-left p-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-[#1B9EB2]/30 ${
+                    className={`group text-left p-4 rounded-xl border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B9EB2]/40 ${
                       active
-                        ? "border-[#1B9EB2] bg-[#1B9EB2]/[0.06] ring-2 ring-[#1B9EB2]/20 shadow-md -translate-y-0.5"
-                        : "border-border bg-background hover:border-[#1B9EB2]/50 hover:shadow-sm"
+                        ? "border-[#1B9EB2] bg-[#1B9EB2]/[0.05] shadow-sm -translate-y-0.5"
+                        : "border-border bg-background hover:border-[#1B9EB2]/45 hover:shadow-sm"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-3">
@@ -825,10 +825,10 @@ function CreateTrip() {
                     key={item.id}
                     type="button"
                     onClick={() => handleInputChange("traveler", item.people)}
-                    className={`group text-left p-3.5 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-[#1B9EB2]/30 ${
+                    className={`group text-left p-3.5 rounded-xl border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B9EB2]/40 ${
                       active
-                        ? "border-[#1B9EB2] bg-[#1B9EB2]/[0.06] ring-2 ring-[#1B9EB2]/20 shadow-md -translate-y-0.5"
-                        : "border-border bg-background hover:border-[#1B9EB2]/50 hover:shadow-sm"
+                        ? "border-[#1B9EB2] bg-[#1B9EB2]/[0.05] shadow-sm -translate-y-0.5"
+                        : "border-border bg-background hover:border-[#1B9EB2]/45 hover:shadow-sm"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2.5">

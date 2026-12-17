@@ -1,11 +1,8 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Compass,
-  LayoutDashboard,
   MapPin,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
@@ -186,34 +183,6 @@ function SiteFooter({ compact = false }) {
               From instant Google place autocomplete to tailored stays and
               day-by-day mapped stops, crafted for stress-free trip planning.
             </p>
-
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <Link
-                to="/create-trip"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold shadow-sm transition-colors"
-              >
-                <span>Start a Trip</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-
-              {user ? (
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>Open Dashboard</span>
-                </Link>
-              ) : (
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
-                >
-                  <Compass className="h-3.5 w-3.5" />
-                  <span>Sign In</span>
-                </Link>
-              )}
-            </div>
           </div>
 
           {/* Explore & Workspace Side-by-Side on Mobile */}
