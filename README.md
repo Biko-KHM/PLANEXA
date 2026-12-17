@@ -74,66 +74,25 @@ If you want to clone and run PLANEXA yourself, gather credentials from these ser
 
 ```text
 PLANEXA/
-├── backend/                          # Express API server (Render root directory)
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── env.js                # Environment loader & CORS origin parsing
-│   │   │   └── redis.js              # Optional ioredis client with TLS & backoff
-│   │   ├── routes/
-│   │   │   ├── healthRoutes.js       # GET /api/health (service & cache metrics)
-│   │   │   ├── placeRoutes.js        # GET /api/places/search, geocode, photo, static-map
-│   │   │   └── tripRoutes.js         # POST /api/trips/generate
-│   │   ├── services/
-│   │   │   ├── cacheService.js       # L1 LRU + L2 Redis hybrid cache & coalescing
-│   │   │   ├── groqService.js        # Groq AI completion & 24h prompt cache
-│   │   │   └── placesService.js      # Mapbox v6, Wikipedia photos & static map cache
-│   │   └── server.js                 # Express app, CORS allowlist & compression
-│   └── package.json
-├── frontend/                         # React + Vite client (Vercel root directory)
-│   ├── public/                       # Static assets, device icons & screenshots
-│   │   ├── herosection.png
-│   │   ├── dashboard.png
-│   │   ├── authpage.png
-│   │   ├── favicon-16x16.png
-│   │   ├── favicon-32x32.png
-│   │   ├── favicon-192x192.png
-│   │   ├── icon-512x512.png
-│   │   ├── apple-touch-icon.png
-│   │   ├── site.webmanifest
-│   │   ├── Wenchi Lake.webp
-│   │   ├── wonchi2.webp
-│   │   ├── hero-coast.webp
-│   │   ├── hero-island.webp
-│   │   ├── plane3d.webp
-│   │   └── planexalogo.jpeg
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── custom/               # Header, Sidebar, RootLayout, AuthExperience, AuthDialog, SiteFooter
-│   │   │   ├── landing/              # HeroSection, ShowcaseSections, LandingData
-│   │   │   └── ui/                   # Reusable UI primitives (button, dialog, popover, input, sonner)
-│   │   ├── constants/                # Budget & traveler options + AI prompt template
-│   │   ├── context/                  # AuthProvider & cursor-paginated user data state
-│   │   ├── create-trip/              # 4-step interactive trip builder + blueprint card
-│   │   ├── dashboard/                # Traveler dashboard workspace
-│   │   ├── explore/                  # Paginated destination directory
-│   │   ├── login/                    # Split-screen authentication route
-│   │   ├── my-trips/                 # Paginated saved trips grid
-│   │   ├── service/                  # apiClient, AIModal, GlobalApi, firebaseConfig, historyService
-│   │   ├── view-trip/                # Hotel picks, daily plan, and itinerary detail view
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── eslint.config.js
-│   ├── index.html
-│   ├── package.json
-│   ├── tailwind.config.js
-│   ├── vercel.json                   # Vercel SPA fallback rewrites
-│   └── vite.config.js                # Manual vendor chunks & /api dev proxy
-├── firebase.json                     # Firebase configuration pointing to Firestore indexes
-├── firestore.indexes.json            # Composite indexes for AITrips & SearchHistory
-├── package.json                      # Root convenience scripts across frontend & backend
-├── render.yaml                       # Render Blueprint for backend deployment
-└── README.md
+├── backend/                  # Express API server (Render deployment root)
+│   ├── src/                  # config/, routes/, services/, and server.js
+│   └── package.json          # Backend dependencies and start script
+├── frontend/                 # React + Vite web client (Vercel deployment root)
+│   ├── public/               # Screenshots, static images, circular icons & manifest
+│   ├── src/                  # Pages, reusable components, context, constants & services
+│   ├── index.html            # Root HTML shell with favicons and fonts
+│   ├── vercel.json           # Vercel SPA routing rewrites
+│   └── vite.config.js        # Vite build chunking and /api dev proxy
+├── firebase.json             # Firebase config pointing to Firestore indexes
+├── firestore.indexes.json    # Composite indexes for AITrips & SearchHistory
+├── package.json              # Root scripts for installing and running both apps
+├── render.yaml               # Render Blueprint for backend deployment
+└── README.md                 # Project overview, APIs & deployment guide
 ```
+
+- **`backend/src/`**: Express entry point (`server.js`), environment and optional Redis setup (`config/`), REST API endpoints (`routes/` for health, places, and trips), and Groq AI, Mapbox, and hybrid L1/Redis caching modules (`services/`).
+- **`frontend/public/`**: Destination photography, README preview screenshots (`herosection.png`, `dashboard.png`, `authpage.png`), circular multi-device favicons, Apple touch icon, and `site.webmanifest`.
+- **`frontend/src/`**: Route views (`dashboard/`, `create-trip/`, `explore/`, `my-trips/`, `view-trip/`, `login/`), layout and UI `components/`, Firebase & pagination `context/`, API & Firestore `service/` clients, `constants/`, `assets/`, and `lib/`.
 
 ---
 
