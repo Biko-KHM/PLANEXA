@@ -69,9 +69,11 @@ function Viewtrip() {
 
   return (
     <div
-      className={`${
-        user ? "pt-14 md:pt-8" : "pt-8"
-      } p-6 sm:p-10 md:px-14 lg:px-24 xl:px-36 max-w-6xl mx-auto`}
+      className={`w-full ${
+        user
+          ? "pt-14 md:pt-4 px-4 sm:px-6 lg:px-8 pb-10 max-w-6xl"
+          : "pt-8 p-6 sm:p-10 md:px-14 lg:px-24 xl:px-36 max-w-6xl mx-auto"
+      }`}
     >
       {/* Information Section */}
       <InfoSection trip={trip} />

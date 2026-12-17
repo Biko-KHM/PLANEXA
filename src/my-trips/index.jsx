@@ -18,7 +18,7 @@ function MyTrips() {
   if (!user) return null;
 
   return (
-    <div className="sm:px-10 md:px-16 lg:px-24 px-5 pt-14 md:pt-8 pb-12 max-w-6xl mx-auto">
+    <div className="px-4 sm:px-5 lg:px-6 pt-14 md:pt-4 pb-10 w-full max-w-[1440px]">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="font-bold text-3xl">My Trips</h2>
