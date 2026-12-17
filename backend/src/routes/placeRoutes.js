@@ -17,7 +17,13 @@ router.get("/search", async (req, res, next) => {
       return res.json({ features: [], configured });
     }
 
-    const features = await searchPlaces(query);
+    const { value: features, cacheStatus, source } = await searchPlaces(query);
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("X-Cache-Source", source);
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=3600, stale-while-revalidate=21600"
+    );
     return res.json({ features, configured });
   } catch (err) {
     return next(err);
@@ -32,7 +38,13 @@ router.get("/geocode", async (req, res, next) => {
       return res.json({ location: null, configured });
     }
 
-    const location = await geocodePlace(query);
+    const { value: location, cacheStatus, source } = await geocodePlace(query);
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("X-Cache-Source", source);
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=86400, stale-while-revalidate=604800"
+    );
     return res.json({ location, configured });
   } catch (err) {
     return next(err);
@@ -42,13 +54,20 @@ router.get("/geocode", async (req, res, next) => {
 router.get("/photo", async (req, res, next) => {
   try {
     const { q, lat, lng, kind } = req.query;
-    const result = await resolvePlacePhoto({
+    const { value, cacheStatus, source } = await resolvePlacePhoto({
       query: q,
       lat,
       lng,
       kind: kind === "hotel" ? "hotel" : "place",
     });
-    return res.json(result);
+
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("X-Cache-Source", source);
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=3600, stale-while-revalidate=86400"
+    );
+    return res.json(value);
   } catch (err) {
     return next(err);
   }
@@ -57,13 +76,19 @@ router.get("/photo", async (req, res, next) => {
 router.get("/static-map", async (req, res, next) => {
   try {
     const { lat, lng } = req.query;
-    const mapAsset = await fetchStaticMapImage(lat, lng);
+    const {
+      value: mapAsset,
+      cacheStatus,
+      source,
+    } = await fetchStaticMapImage(lat, lng);
     if (!mapAsset) {
       return res.status(404).json({ ok: false, message: "Static map unavailable." });
     }
 
     res.setHeader("Content-Type", mapAsset.contentType);
-    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("X-Cache-Source", source);
+    res.setHeader("Cache-Control", "public, max-age=604800, immutable");
     return res.send(mapAsset.buffer);
   } catch (err) {
     return next(err);

@@ -24,7 +24,7 @@ router.post("/generate", async (req, res, next) => {
       }
     }
 
-    const result = await generateTripPlan({
+    const { value, cacheStatus, source } = await generateTripPlan({
       prompt,
       location,
       totalDays,
@@ -32,9 +32,12 @@ router.post("/generate", async (req, res, next) => {
       budget,
     });
 
+    res.setHeader("X-Cache", cacheStatus);
+    res.setHeader("X-Cache-Source", source);
+
     return res.json({
       ok: true,
-      ...result,
+      ...value,
     });
   } catch (err) {
     return next(err);
