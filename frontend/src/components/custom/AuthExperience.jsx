@@ -117,7 +117,7 @@ function AuthExperience({
   const waveFillClass = isModal ? "text-card" : "text-background";
   const rootLayoutClass = isModal
     ? ""
-    : "flex-1 lg:flex-none min-h-[100dvh] sm:min-h-0 grid-rows-[auto_1fr] lg:grid-rows-1";
+    : "flex-1 lg:flex-none min-h-[100dvh] sm:min-h-0 grid-rows-[auto_1fr] sm:grid-rows-1";
 
   return (
     <div
@@ -128,7 +128,7 @@ function AuthExperience({
         className={`lg:hidden relative overflow-hidden bg-zinc-900 ${
           isModal
             ? "h-44 sm:h-56"
-            : "h-[36dvh] min-h-[255px] max-h-[330px] sm:h-64"
+            : "h-[40dvh] min-h-[240px] max-h-[360px] sm:h-64"
         }`}
       >
         <img
@@ -193,8 +193,8 @@ function AuthExperience({
 
       {/* Left Interactive Form Column */}
       <div
-        className={`lg:col-span-7 flex flex-col justify-between ${
-          isModal ? "p-5 sm:p-8" : "px-5 pt-1.5 pb-5 sm:p-8 lg:p-12"
+        className={`lg:col-span-7 flex flex-col justify-start sm:justify-between ${
+          isModal ? "p-5 sm:p-8" : "px-5 pt-2 pb-6 sm:p-8 lg:p-12"
         }`}
       >
         <div className="w-full max-w-lg mx-auto lg:mx-0">
