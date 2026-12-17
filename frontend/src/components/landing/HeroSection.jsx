@@ -175,16 +175,21 @@ function HeroSection() {
     restDelta: 0.1,
   });
 
-  // Backdrop subtle parallax
-  const bgScale = useTransform(smoothScrollY, [0, 750], [1, 1.1]);
-  const bgParallaxY = useTransform(smoothScrollY, [0, 750], [0, 56]);
+  // Backdrop subtle parallax (oversized -inset-y-6 wrapper prevents edge gaps at any scroll offset)
+  const bgScale = useTransform(smoothScrollY, [0, 750], [1.02, 1.1]);
+  const bgParallaxY = useTransform(smoothScrollY, [0, 750], [-10, 18]);
 
   // Plane flight trajectory (strictly scroll-driven, no hover tilt):
-  // Launches near the lower-left waterfront above Trip days and climbs across the skyline
+  // Desktop climbs above Trip days; Mobile starts minimized at the video button and climbs upward
   const planeScrollX = useTransform(smoothScrollY, [0, 580], [0, 390]);
   const planeScrollY = useTransform(smoothScrollY, [0, 580], [0, -295]);
   const planeScrollScale = useTransform(smoothScrollY, [0, 580], [1, 0.72]);
   const planeScrollRotate = useTransform(smoothScrollY, [0, 260, 580], [2, -6, -12]);
+
+  const mobilePlaneX = useTransform(smoothScrollY, [0, 380], [0, 175]);
+  const mobilePlaneY = useTransform(smoothScrollY, [0, 380], [0, -165]);
+  const mobilePlaneScale = useTransform(smoothScrollY, [0, 380], [0.95, 0.65]);
+  const mobilePlaneRotate = useTransform(smoothScrollY, [0, 180, 380], [4, -5, -11]);
 
   useEffect(() => {
     const idleWarmup = window.setTimeout(() => {
@@ -433,6 +438,25 @@ function HeroSection() {
             {/* Right Curved Organic Scenic Photo Bay */}
             <div className="lg:col-span-7 relative z-30 lg:-ml-8 pointer-events-none">
               <div className="relative h-[270px] sm:h-[360px] lg:h-[435px]">
+                {/* Mobile minimized 3D aircraft launching from the video button upward on scroll */}
+                <Motion.div
+                  style={{
+                    x: mobilePlaneX,
+                    y: mobilePlaneY,
+                    scale: mobilePlaneScale,
+                    rotate: mobilePlaneRotate,
+                  }}
+                  className="md:hidden absolute left-4 bottom-4 z-30 pointer-events-none select-none will-change-transform"
+                >
+                  <img
+                    src="/plane3d.webp"
+                    alt="Planexa 3D Aircraft"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="w-16 drop-shadow-[0_10px_14px_rgba(0,0,0,0.3)]"
+                  />
+                </Motion.div>
+
                 {/* Scroll-only 3D aircraft launching above Trip days across the horizon */}
                 <Motion.div
                   style={{
@@ -465,10 +489,10 @@ function HeroSection() {
                 </button>
 
                 {/* Clipped organic showcase viewport */}
-                <div className="h-full w-full rounded-3xl lg:rounded-none hero-organic-clip overflow-hidden relative bg-zinc-950 shadow-2xl">
+                <div className="h-full w-full rounded-3xl lg:rounded-none hero-organic-clip overflow-hidden relative bg-muted shadow-2xl">
                   <Motion.div
                     style={{ scale: bgScale, y: bgParallaxY }}
-                    className="relative h-full w-full pointer-events-none will-change-transform"
+                    className="absolute -inset-y-6 inset-x-0 pointer-events-none will-change-transform"
                   >
                     {HERO_SCENES.map((scene, idx) => {
                       const isCurrent = idx === activeScene;

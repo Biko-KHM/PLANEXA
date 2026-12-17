@@ -155,12 +155,12 @@ function SiteFooter({ compact = false }) {
 
   return (
     <footer className="relative border-t border-border/80 bg-card/70 dark:bg-zinc-950/80">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-12 pb-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-9 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-7 pb-5 sm:pt-12 sm:pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-9 lg:gap-8">
           {/* Brand Summary */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-4">
+          <div className="lg:col-span-4 space-y-3 sm:space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <div className="h-10 w-10 bg-white border border-zinc-200/80 rounded-xl shadow-sm overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 bg-white border border-zinc-200/80 rounded-xl shadow-sm overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <img
                   src="/planexalogo.jpeg"
                   alt="PLANEXA"
@@ -169,28 +169,28 @@ function SiteFooter({ compact = false }) {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-display text-lg font-bold tracking-[0.04em] text-[#1B9EB2]">
+                  <span className="font-display text-base sm:text-lg font-bold tracking-[0.04em] text-[#1B9EB2]">
                     PLANEXA
                   </span>
-                  <span className="rounded-full bg-[#1B9EB2]/10 border border-[#1B9EB2]/20 px-2.5 py-0.5 font-sans text-[10px] font-semibold tracking-wide text-[#1B9EB2]">
+                  <span className="rounded-full bg-[#1B9EB2]/10 border border-[#1B9EB2]/20 px-2 py-0.5 font-sans text-[9.5px] sm:text-[10px] font-semibold tracking-wide text-[#1B9EB2]">
                     Trip Planner
                   </span>
                 </div>
-                <p className="font-editorial text-[11.5px] font-medium tracking-[0.05em] text-muted-foreground mt-0.5">
+                <p className="font-editorial text-[10.5px] sm:text-[11.5px] font-medium tracking-[0.05em] text-muted-foreground mt-0.5">
                   Curated Journeys
                 </p>
               </div>
             </Link>
 
-            <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+            <p className="hidden sm:block text-sm text-muted-foreground max-w-sm leading-relaxed">
               From instant Google place autocomplete to tailored stays and
               day-by-day mapped stops, crafted for stress-free trip planning.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <Link
                 to="/create-trip"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-4 py-2 text-xs font-semibold shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold shadow-sm transition-colors"
               >
                 <span>Start a Trip</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ function SiteFooter({ compact = false }) {
               {user ? (
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-4 py-2 text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   <span>Open Dashboard</span>
@@ -207,7 +207,7 @@ function SiteFooter({ compact = false }) {
               ) : (
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-4 py-2 text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1B9EB2]/35 bg-background px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#1B9EB2] hover:border-[#1B9EB2] transition-colors"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   <span>Sign In</span>
@@ -216,126 +216,127 @@ function SiteFooter({ compact = false }) {
             </div>
           </div>
 
-          {/* Explore Anchors */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
-              Explore
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <button
-                  type="button"
-                  onClick={scrollToTop}
-                  className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  Overview
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateToSection("spotlight")}
-                  className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  Wonchi Spotlight
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateToSection("how-it-works")}
-                  className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  How It Works
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateToSection("explore")}
-                  className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  Featured Spots
-                </button>
-              </li>
-            </ul>
-          </div>
+          {/* Explore & Workspace Side-by-Side on Mobile */}
+          <div className="lg:col-span-4 grid grid-cols-2 gap-6 sm:gap-8">
+            <div className="space-y-2 sm:space-y-3">
+              <h3 className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider text-foreground">
+                Explore
+              </h3>
+              <ul className="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm">
+                <li>
+                  <button
+                    type="button"
+                    onClick={scrollToTop}
+                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  >
+                    Overview
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateToSection("spotlight")}
+                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  >
+                    Wonchi Spotlight
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateToSection("how-it-works")}
+                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  >
+                    How It Works
+                  </button>
+                </li>
+                <li className="hidden sm:block">
+                  <button
+                    type="button"
+                    onClick={() => navigateToSection("explore")}
+                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  >
+                    Featured Spots
+                  </button>
+                </li>
+              </ul>
+            </div>
 
-          {/* Traveler Workspace */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
-              Workspace
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link
-                  to="/create-trip"
-                  className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                >
-                  Create Trip
-                </Link>
-              </li>
-              <li>
-                {user ? (
+            <div className="space-y-2 sm:space-y-3">
+              <h3 className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider text-foreground">
+                Workspace
+              </h3>
+              <ul className="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm">
+                <li>
                   <Link
-                    to="/dashboard"
+                    to="/create-trip"
                     className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
                   >
-                    Dashboard
+                    Create Trip
                   </Link>
-                ) : (
-                  <Link
-                    to="/login"
-                    state={{ from: "/dashboard" }}
-                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                  >
-                    Dashboard
-                  </Link>
-                )}
-              </li>
-              <li>
-                {user ? (
-                  <Link
-                    to="/my-trips"
-                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                  >
-                    Saved Trips
-                  </Link>
-                ) : (
-                  <Link
-                    to="/login"
-                    state={{ from: "/my-trips" }}
-                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                  >
-                    Saved Trips
-                  </Link>
-                )}
-              </li>
-              <li>
-                {user ? (
-                  <Link
-                    to="/dashboard"
-                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                  >
-                    Search History
-                  </Link>
-                ) : (
-                  <Link
-                    to="/login"
-                    state={{ from: "/dashboard" }}
-                    className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
-                  >
-                    Search History
-                  </Link>
-                )}
-              </li>
-            </ul>
+                </li>
+                <li>
+                  {user ? (
+                    <Link
+                      to="/dashboard"
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Dashboard
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/login"
+                      state={{ from: "/dashboard" }}
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+                </li>
+                <li>
+                  {user ? (
+                    <Link
+                      to="/my-trips"
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Saved Trips
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/login"
+                      state={{ from: "/my-trips" }}
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Saved Trips
+                    </Link>
+                  )}
+                </li>
+                <li className="hidden sm:block">
+                  {user ? (
+                    <Link
+                      to="/dashboard"
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Search History
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/login"
+                      state={{ from: "/dashboard" }}
+                      className="text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                    >
+                      Search History
+                    </Link>
+                  )}
+                </li>
+              </ul>
+            </div>
           </div>
 
           {/* Quick-Launch Popular Routes */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
+          <div className="lg:col-span-4 space-y-2.5 sm:space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
+              <h3 className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider text-foreground">
                 Quick Launch
               </h3>
               <span className="font-mono text-[10px] font-medium text-[#1B9EB2]">
@@ -343,28 +344,30 @@ function SiteFooter({ compact = false }) {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {FOOTER_QUICK_ROUTES.map((item) => (
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              {FOOTER_QUICK_ROUTES.map((item, idx) => (
                 <button
                   key={item.label}
                   type="button"
                   onClick={() => handleQuickRoute(item)}
-                  className="group rounded-xl border border-border/80 bg-background/85 hover:border-[#1B9EB2]/60 hover:bg-[#1B9EB2]/5 px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors"
+                  className={`group rounded-xl border border-border/80 bg-background/85 hover:border-[#1B9EB2]/60 hover:bg-[#1B9EB2]/5 px-2.5 sm:px-3 py-2 sm:py-2.5 items-center justify-between gap-1.5 sm:gap-2 text-left transition-colors ${
+                    idx >= 2 ? "hidden sm:flex" : "flex"
+                  }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="h-7 w-7 rounded-lg bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
-                      <MapPin className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span className="h-6 w-6 sm:h-7 sm:w-7 rounded-lg bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
+                      <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-display text-xs font-semibold text-foreground truncate group-hover:text-[#1B9EB2] transition-colors">
+                      <p className="font-display text-[11px] sm:text-xs font-semibold text-foreground truncate group-hover:text-[#1B9EB2] transition-colors">
                         {item.name}
                       </p>
-                      <p className="font-mono text-[10px] text-muted-foreground truncate">
+                      <p className="font-mono text-[9.5px] sm:text-[10px] text-muted-foreground truncate">
                         {item.days}d · {item.budget}
                       </p>
                     </div>
                   </div>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-[#1B9EB2] shrink-0 transition-colors" />
+                  <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground group-hover:text-[#1B9EB2] shrink-0 transition-colors" />
                 </button>
               ))}
             </div>
@@ -372,7 +375,7 @@ function SiteFooter({ compact = false }) {
         </div>
 
         {/* Bottom Copyright Strip */}
-        <div className="mt-10 pt-6 border-t border-border/70 flex items-center justify-center text-xs text-muted-foreground">
+        <div className="mt-6 pt-4 sm:mt-10 sm:pt-6 border-t border-border/70 flex items-center justify-center text-[11px] sm:text-xs text-muted-foreground">
           <p className="text-center">
             © 2024 PLANEXA · Created by{" "}
             <a

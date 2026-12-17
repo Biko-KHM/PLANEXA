@@ -139,24 +139,24 @@ function Header() {
         : "bg-background/95 backdrop-blur-md border-border/50"
         }`}
     >
-      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto h-14 sm:h-16 px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Compact Square Frame with planexalogo.jpeg */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 group select-none shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 group select-none min-w-0 shrink"
         >
-          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-white border border-zinc-200/90 dark:border-zinc-700/60 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
+          <div className="h-8 w-8 sm:h-11 sm:w-11 rounded-lg sm:rounded-xl bg-white border border-zinc-200/90 dark:border-zinc-700/60 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
             <img
               src="/planexalogo.jpeg"
               alt="PLANEXA"
               className="h-full w-full object-contain scale-[1.48] group-hover:scale-[1.58] transition-transform duration-300"
             />
           </div>
-          <div className="flex flex-col">
-            <span className="font-display text-base sm:text-lg font-bold tracking-[0.04em] text-foreground group-hover:text-[#1B9EB2] transition-colors leading-none">
+          <div className="flex flex-col min-w-0">
+            <span className="font-display text-sm sm:text-lg font-bold tracking-[0.04em] text-foreground group-hover:text-[#1B9EB2] transition-colors leading-none truncate">
               PLANEXA
             </span>
-            <span className="font-editorial text-[11px] font-medium tracking-[0.06em] text-foreground/70 dark:text-zinc-400 leading-none mt-1">
+            <span className="font-editorial text-[9.5px] sm:text-[11px] font-medium tracking-[0.06em] text-foreground/70 dark:text-zinc-400 leading-none mt-0.5 sm:mt-1 truncate">
               AI Travel Planner
             </span>
           </div>
@@ -224,15 +224,15 @@ function Header() {
         </div>
 
         {/* Mobile Menu Toggle */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="md:hidden flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() =>
               navigate("/login", { state: { from: location.pathname } })
             }
-            className="p-[1.5px] rounded-full bg-[#1B9EB2] shadow-sm active:scale-95 transition-transform"
+            className="p-[1.5px] rounded-full bg-[#1B9EB2] shadow-sm active:scale-95 transition-transform shrink-0"
           >
-            <span className="flex items-center gap-1.5 rounded-full bg-white text-[#1B9EB2] dark:bg-zinc-950 dark:text-[#1B9EB2] px-3.5 py-1.5 text-xs font-semibold transition-colors">
+            <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white text-[#1B9EB2] dark:bg-zinc-950 dark:text-[#1B9EB2] px-2.5 py-1 text-[11px] font-semibold leading-none transition-colors">
               <span className="h-4 w-4 rounded-full bg-zinc-100 dark:bg-white flex items-center justify-center shrink-0">
                 <FcGoogle className="h-3 w-3" />
               </span>
@@ -242,7 +242,7 @@ function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl border border-border text-[#1B9EB2] hover:bg-muted transition"
+            className="p-1.5 rounded-lg border border-border text-[#1B9EB2] hover:bg-muted transition shrink-0"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (

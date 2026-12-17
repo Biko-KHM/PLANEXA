@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import {
+  ArrowLeft,
   ArrowRight,
   BookmarkCheck,
   Contact,
@@ -44,7 +45,7 @@ function AuthInputField({
   rightSlot,
 }) {
   return (
-    <div className="group rounded-2xl bg-muted/65 dark:bg-zinc-900/80 border border-border/60 focus-within:border-[#1B9EB2] focus-within:bg-background focus-within:ring-2 focus-within:ring-[#1B9EB2]/15 px-4 py-2.5 flex items-center justify-between gap-3 transition-all">
+    <div className="group rounded-xl sm:rounded-2xl bg-muted/65 dark:bg-zinc-900/80 border border-border/60 focus-within:border-[#1B9EB2] focus-within:bg-background focus-within:ring-2 focus-within:ring-[#1B9EB2]/15 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 transition-all">
       <div className="min-w-0 flex-1">
         <label
           htmlFor={id}
@@ -120,38 +121,48 @@ function AuthExperience({
       className={`grid grid-cols-1 lg:grid-cols-12 items-stretch ${surfaceBgClass} text-foreground`}
     >
       {/* Mobile Compact Scenic Header */}
-      <div className="lg:hidden relative h-32 sm:h-36 overflow-hidden bg-zinc-900">
+      <div className="lg:hidden relative h-24 sm:h-32 overflow-hidden bg-zinc-900">
         <img
           src="/wonchi2.webp"
           alt="Wonchi Crater Lake Shoreline"
           decoding="async"
           className="h-full w-full object-cover object-center contrast-[1.05] saturate-[1.08]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-        <div className="absolute bottom-3 left-4 flex items-center text-white">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-black/40 backdrop-blur-md px-2.5 py-1 border border-white/20">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
+        <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-white">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-black/45 backdrop-blur-md px-2.5 py-1 border border-white/20">
             <img
               src="/planexalogo.jpeg"
               alt="PLANEXA"
-              className="h-6 w-6 rounded-lg object-cover bg-white"
+              className="h-5 w-5 rounded-md object-cover bg-white"
             />
             <span className="font-display text-xs font-bold tracking-wide">
               PLANEXA
             </span>
           </div>
+
+          {!isModal && (
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-black/60 transition-colors"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              <span>Home</span>
+            </Link>
+          )}
         </div>
       </div>
 
       {/* Left Interactive Form Column */}
       <div
         className={`lg:col-span-7 flex flex-col justify-between ${
-          isModal ? "p-6 sm:p-8" : "p-6 sm:p-10 lg:p-12"
+          isModal ? "p-5 sm:p-8" : "p-4 sm:p-8 lg:p-12"
         }`}
       >
         <div>
-          {/* Integrated Brand & Quick Mode Bar (Page View) */}
+          {/* Integrated Brand & Quick Mode Bar (Desktop Page View) */}
           {!isModal && (
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div className="hidden lg:flex items-center justify-between gap-4 mb-7">
               <Link to="/" className="inline-flex items-center gap-2.5 group">
                 <div className="h-9 w-9 bg-white border border-zinc-200/80 rounded-xl shadow-sm overflow-hidden flex items-center justify-center shrink-0">
                   <img
@@ -198,14 +209,40 @@ function AuthExperience({
             </div>
           )}
 
+          {/* Compact Mobile Mode Switcher */}
+          <div className="lg:hidden grid grid-cols-2 rounded-xl bg-muted p-1 border border-border/60 mb-4 max-w-lg">
+            <button
+              type="button"
+              onClick={() => switchMode("login")}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                mode === "login"
+                  ? "bg-background text-[#1B9EB2] shadow-sm"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode("signup")}
+              className={`py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                mode === "signup"
+                  ? "bg-background text-[#1B9EB2] shadow-sm"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
           {/* Editorial Headline */}
-          <div className="space-y-1.5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="space-y-1">
+            <p className="hidden sm:block font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               {mode === "signup" ? "START FOR FREE" : "WELCOME BACK"}
             </p>
             <h1
               className={`font-display font-bold tracking-tight text-foreground leading-tight ${
-                isModal ? "text-2xl sm:text-3xl" : "text-3xl sm:text-[2.25rem]"
+                isModal ? "text-xl sm:text-3xl" : "text-2xl sm:text-[2.25rem]"
               }`}
             >
               {mode === "signup"
@@ -213,7 +250,7 @@ function AuthExperience({
                 : "Sign in to your account"}
               <span className="text-[#1B9EB2]">.</span>
             </h1>
-            <p className="text-sm text-muted-foreground pt-0.5">
+            <p className="hidden lg:block text-sm text-muted-foreground pt-0.5">
               {mode === "signup" ? (
                 <>
                   Already a member?{" "}
@@ -241,7 +278,7 @@ function AuthExperience({
           </div>
 
           {/* Email + Google Auth Form */}
-          <form onSubmit={handleSubmit} className="mt-6 space-y-3.5 max-w-lg">
+          <form onSubmit={handleSubmit} className="mt-4 sm:mt-6 space-y-2.5 sm:space-y-3.5 max-w-lg">
             {mode === "signup" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <AuthInputField
@@ -319,13 +356,13 @@ function AuthExperience({
               </div>
             )}
 
-            {/* Side-by-side Google option + Primary Submit CTA */}
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Primary Submit CTA + Google Option */}
+            <div className="pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => triggerGoogleLogin()}
-                className="h-12 rounded-full border border-border bg-muted/60 hover:bg-background hover:border-[#1B9EB2]/60 text-foreground font-semibold text-sm flex items-center justify-center gap-2.5 px-4 transition-all disabled:opacity-60"
+                className="order-2 sm:order-1 h-11 sm:h-12 rounded-full border border-border bg-muted/60 hover:bg-background hover:border-[#1B9EB2]/60 text-foreground font-semibold text-sm flex items-center justify-center gap-2.5 px-4 transition-all disabled:opacity-60"
               >
                 <FcGoogle className="h-5 w-5 shrink-0" />
                 <span>Continue with Google</span>
@@ -334,7 +371,7 @@ function AuthExperience({
               <button
                 type="submit"
                 disabled={authBusy}
-                className="h-12 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white font-semibold text-sm shadow-lg shadow-[#1B9EB2]/25 flex items-center justify-center gap-2 px-5 transition-colors disabled:opacity-60"
+                className="order-1 sm:order-2 h-11 sm:h-12 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white font-semibold text-sm shadow-lg shadow-[#1B9EB2]/25 flex items-center justify-center gap-2 px-5 transition-colors disabled:opacity-60"
               >
                 {authBusy ? (
                   <>
@@ -354,9 +391,9 @@ function AuthExperience({
           </form>
         </div>
 
-        {/* Account Feature Details & Security Strip */}
-        <div className="mt-6 pt-5 border-t border-border/70 max-w-lg space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {/* Account Feature Details (Desktop/Tablet) & Compact Security Notice */}
+        <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-border/70 max-w-lg space-y-3">
+          <div className="hidden sm:grid sm:grid-cols-3 gap-2.5">
             {AUTH_HIGHLIGHTS.map((item) => {
               const IconComp = item.icon;
               return (

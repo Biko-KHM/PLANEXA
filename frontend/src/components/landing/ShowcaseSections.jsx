@@ -762,23 +762,25 @@ function ShowcaseSections() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="max-w-5xl mx-auto rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl"
+          className="max-w-5xl mx-auto rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-8 shadow-xl"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-4 sm:pb-5 mb-4 sm:mb-6">
             <div>
-              <p className="text-xs font-semibold brand-text-gradient uppercase tracking-wider">
+              <p className="text-[11px] sm:text-xs font-semibold brand-text-gradient uppercase tracking-wider">
                 Interactive Preview
               </p>
-              <h3 className="font-bold text-xl mt-0.5">Try a budget style</h3>
+              <h3 className="font-bold text-lg sm:text-xl mt-0.5">
+                Try a budget style
+              </h3>
             </div>
 
-            <div className="inline-flex rounded-full bg-muted p-1 border border-border/60">
+            <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto rounded-full bg-muted p-1 border border-border/60">
               {["Cheap", "Moderate", "Luxury"].map((tier) => (
                 <button
                   key={tier}
                   type="button"
                   onClick={() => setSampleBudget(tier)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${sampleBudget === tier
+                  className={`px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-200 ${sampleBudget === tier
                       ? "bg-[#1B9EB2] text-white shadow-sm"
                       : "text-[#1B9EB2] hover:bg-background/70"
                     }`}
@@ -796,44 +798,45 @@ function ShowcaseSections() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.22 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start"
             >
               {/* Left: Destination & Hotel */}
-              <div className="lg:col-span-5 space-y-4">
+              <div className="lg:col-span-5 space-y-3 sm:space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <MapPin className="h-4 w-4 text-[#1B9EB2] shrink-0" />
-                    <span className="font-bold text-lg truncate">
+                    <span className="font-bold text-sm sm:text-lg leading-snug">
                       {activeSample.destination}
                     </span>
                   </div>
-                  <span className="text-xs font-semibold rounded-full bg-[#1B9EB2]/10 text-[#1B9EB2] border border-[#1B9EB2]/25 px-3 py-1 shrink-0">
-                    {sampleBudget} Tier
+                  <span className="text-[11px] sm:text-xs font-semibold rounded-full bg-[#1B9EB2]/10 text-[#1B9EB2] border border-[#1B9EB2]/25 px-2.5 sm:px-3 py-0.5 sm:py-1 shrink-0">
+                    {sampleBudget}
+                    <span className="hidden sm:inline"> Tier</span>
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-muted/40 p-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-11 w-11 rounded-xl bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
-                      <Building2 className="h-5 w-5" />
+                <div className="rounded-xl sm:rounded-2xl border border-border bg-muted/40 p-3 sm:p-4 flex items-center justify-between gap-2.5 sm:gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-lg sm:rounded-xl bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
+                      <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold truncate">
+                      <p className="text-xs sm:text-sm font-semibold leading-snug">
                         {activeSample.hotel}
                       </p>
-                      <p className="font-mono text-xs text-muted-foreground mt-0.5">
+                      <p className="font-mono text-[11px] sm:text-xs text-muted-foreground mt-0.5">
                         {activeSample.price}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium shrink-0">
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] sm:text-xs font-medium shrink-0">
                     <Star className="h-3.5 w-3.5 text-[#1B9EB2] fill-[#1B9EB2]" />
                     {activeSample.rating}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-2 pt-0.5 sm:pt-1">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#1B9EB2] shrink-0" />
                     Includes Google Maps links &amp; pricing
                   </span>
@@ -850,7 +853,7 @@ function ShowcaseSections() {
                         },
                       })
                     }
-                    className="rounded-full gap-1.5 brand-gradient-btn"
+                    className="w-full sm:w-auto rounded-full gap-1.5 brand-gradient-btn h-9 sm:h-9 text-xs"
                   >
                     <span>Customize This</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -859,25 +862,25 @@ function ShowcaseSections() {
               </div>
 
               {/* Right: Itinerary Stops */}
-              <div className="lg:col-span-7 space-y-3">
+              <div className="lg:col-span-7 space-y-2 sm:space-y-3">
                 {activeSample.stops.map((stop) => (
                   <div
                     key={stop.name}
-                    className="rounded-2xl border border-border/80 bg-background/60 p-4 flex items-start gap-3.5 hover:border-[#1B9EB2]/40 transition-colors"
+                    className="rounded-xl sm:rounded-2xl border border-border/80 bg-background/60 p-3 sm:p-4 flex items-start gap-2.5 sm:gap-3.5 hover:border-[#1B9EB2]/40 transition-colors"
                   >
-                    <div className="h-8 w-8 rounded-lg bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
-                      <Clock className="h-4 w-4" />
+                    <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-[#1B9EB2]/10 text-[#1B9EB2] flex items-center justify-center shrink-0">
+                      <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold truncate">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs sm:text-sm font-semibold leading-snug">
                           {stop.name}
                         </p>
-                        <span className="font-mono text-xs font-medium text-[#1B9EB2] shrink-0">
+                        <span className="font-mono text-[11px] sm:text-xs font-medium text-[#1B9EB2] shrink-0">
                           {stop.time}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="hidden sm:block text-xs text-muted-foreground mt-1">
                         {stop.note}
                       </p>
                     </div>
