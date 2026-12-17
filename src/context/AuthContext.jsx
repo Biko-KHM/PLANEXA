@@ -6,9 +6,16 @@ import React, {
   useState,
 } from "react";
 import { googleLogout, useGoogleLogin } from "@react-oauth/google";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
 import axios from "axios";
 import { toast } from "sonner";
 import { AuthContext } from "@/context/auth-context";
+import { auth } from "@/service/firebaseConfig";
 import {
   clearUserSearchHistory,
   deleteSearchHistoryItem,
@@ -37,9 +44,40 @@ const readStoredTheme = () => {
   }
 };
 
+const mapFirebaseAuthError = (err) => {
+  const code = err?.code || "";
+  if (
+    code === "auth/invalid-credential" ||
+    code === "auth/wrong-password" ||
+    code === "auth/user-not-found"
+  ) {
+    return "Incorrect email or password.";
+  }
+  if (code === "auth/email-already-in-use") {
+    return "An account with this email already exists. Try logging in instead.";
+  }
+  if (code === "auth/invalid-email") {
+    return "Please enter a valid email address.";
+  }
+  if (code === "auth/weak-password") {
+    return "Password must be at least 6 characters long.";
+  }
+  if (code === "auth/too-many-requests") {
+    return "Too many attempts. Please wait a moment and try again.";
+  }
+  if (
+    code === "auth/operation-not-allowed" ||
+    code === "auth/configuration-not-found"
+  ) {
+    return "Enable Email/Password in Firebase Authentication -> Sign-in method, or continue with Google.";
+  }
+  return "Could not complete email authentication. Please try again.";
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser);
   const [openAuthDialog, setOpenAuthDialog] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
   const [searchHistory, setSearchHistory] = useState([]);
   const [userTrips, setUserTrips] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
@@ -151,7 +189,20 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const completeSessionSignIn = useCallback((userData) => {
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
+    setOpenAuthDialog(false);
+
+    const cb = afterLoginCallbackRef.current;
+    afterLoginCallbackRef.current = null;
+    if (typeof cb === "function") {
+      cb(userData);
+    }
+  }, []);
+
   const fetchGoogleUserProfile = async (tokenInfo) => {
+    setAuthBusy(true);
     try {
       const resp = await axios.get(
         `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenInfo?.access_token}`,
@@ -162,18 +213,12 @@ export function AuthProvider({ children }) {
           },
         }
       );
-      localStorage.setItem("user", JSON.stringify(resp.data));
-      setUser(resp.data);
-      setOpenAuthDialog(false);
-
-      const cb = afterLoginCallbackRef.current;
-      afterLoginCallbackRef.current = null;
-      if (typeof cb === "function") {
-        cb(resp.data);
-      }
+      completeSessionSignIn({ ...resp.data, authProvider: "google" });
     } catch (err) {
       console.error("Failed to fetch Google user profile:", err);
       toast.error("Could not complete Google sign-in.");
+    } finally {
+      setAuthBusy(false);
     }
   };
 
@@ -185,6 +230,113 @@ export function AuthProvider({ children }) {
     },
   });
 
+  const loginWithEmail = useCallback(
+    async ({ email, password }) => {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail || !password) {
+        return { ok: false, error: "Please enter both email and password." };
+      }
+      if (!auth) {
+        const msg =
+          "Firebase is not configured for email sign-in. Please continue with Google.";
+        toast.error(msg);
+        return { ok: false, error: msg };
+      }
+
+      setAuthBusy(true);
+      try {
+        const cred = await signInWithEmailAndPassword(
+          auth,
+          cleanEmail,
+          password
+        );
+        const fbUser = cred.user;
+        const displayName =
+          fbUser.displayName?.trim() || cleanEmail.split("@")[0];
+        const parts = displayName.split(/\s+/);
+        const userData = {
+          email: fbUser.email || cleanEmail,
+          name: displayName,
+          given_name: parts[0] || displayName,
+          family_name: parts.slice(1).join(" "),
+          picture: fbUser.photoURL || null,
+          uid: fbUser.uid,
+          authProvider: "email",
+        };
+        completeSessionSignIn(userData);
+        toast.success(`Welcome back, ${userData.given_name}!`);
+        return { ok: true, user: userData };
+      } catch (err) {
+        console.error("Email login error:", err);
+        const msg = mapFirebaseAuthError(err);
+        toast.error(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [completeSessionSignIn]
+  );
+
+  const registerWithEmail = useCallback(
+    async ({ firstName, lastName, email, password }) => {
+      const first = String(firstName || "").trim();
+      const last = String(lastName || "").trim();
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!first || !cleanEmail || !password) {
+        return {
+          ok: false,
+          error: "Please fill in your name, email, and password.",
+        };
+      }
+      if (password.length < 6) {
+        return {
+          ok: false,
+          error: "Password must be at least 6 characters long.",
+        };
+      }
+      if (!auth) {
+        const msg =
+          "Firebase is not configured for email sign-up. Please continue with Google.";
+        toast.error(msg);
+        return { ok: false, error: msg };
+      }
+
+      setAuthBusy(true);
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          auth,
+          cleanEmail,
+          password
+        );
+        const fullName = `${first} ${last}`.trim();
+        await updateProfile(cred.user, { displayName: fullName }).catch(
+          () => null
+        );
+        const userData = {
+          email: cred.user.email || cleanEmail,
+          name: fullName,
+          given_name: first,
+          family_name: last,
+          picture: null,
+          uid: cred.user.uid,
+          authProvider: "email",
+        };
+        completeSessionSignIn(userData);
+        toast.success("Account created cleanly!");
+        return { ok: true, user: userData };
+      } catch (err) {
+        console.error("Email registration error:", err);
+        const msg = mapFirebaseAuthError(err);
+        toast.error(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [completeSessionSignIn]
+  );
+
   const requestLogin = useCallback((onAfterLogin = null) => {
     afterLoginCallbackRef.current =
       typeof onAfterLogin === "function" ? onAfterLogin : null;
@@ -193,6 +345,9 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     googleLogout();
+    if (auth) {
+      signOut(auth).catch(() => null);
+    }
     localStorage.removeItem("user");
     setUser(null);
     setSearchHistory([]);
@@ -256,9 +411,12 @@ export function AuthProvider({ children }) {
   const contextValue = useMemo(
     () => ({
       user,
+      authBusy,
       openAuthDialog,
       setOpenAuthDialog,
       triggerGoogleLogin,
+      loginWithEmail,
+      registerWithEmail,
       requestLogin,
       logout,
       searchHistory,
@@ -280,8 +438,11 @@ export function AuthProvider({ children }) {
     }),
     [
       user,
+      authBusy,
       openAuthDialog,
       triggerGoogleLogin,
+      loginWithEmail,
+      registerWithEmail,
       requestLogin,
       logout,
       searchHistory,

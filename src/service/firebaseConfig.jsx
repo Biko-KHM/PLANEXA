@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -17,3 +18,4 @@ const hasFirebaseConfig =
 
 export const app = hasFirebaseConfig ? initializeApp(firebaseConfig) : null;
 export const db = hasFirebaseConfig ? getFirestore(app) : null;
+export const auth = hasFirebaseConfig ? getAuth(app) : null;
