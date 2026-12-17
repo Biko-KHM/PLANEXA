@@ -24,6 +24,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SiteFooter from "@/components/custom/SiteFooter";
 import { useAuth } from "@/context/auth-context";
 import { getPlacePhotoUrl } from "@/service/GlobalApi";
 import {
@@ -124,11 +125,9 @@ function ShowcaseCard({ item, index, onSelect }) {
   );
 
   const coordLabel = item.coords
-    ? `${Math.abs(item.coords.lat).toFixed(2)}°${
-        item.coords.lat >= 0 ? "N" : "S"
-      }, ${Math.abs(item.coords.lng).toFixed(2)}°${
-        item.coords.lng >= 0 ? "E" : "W"
-      }`
+    ? `${Math.abs(item.coords.lat).toFixed(2)}°${item.coords.lat >= 0 ? "N" : "S"
+    }, ${Math.abs(item.coords.lng).toFixed(2)}°${item.coords.lng >= 0 ? "E" : "W"
+    }`
     : "";
 
   return (
@@ -198,9 +197,8 @@ function ShowcaseCard({ item, index, onSelect }) {
             </span>
 
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                BUDGET_BADGE_MAP[item.budget] || BUDGET_BADGE_MAP.Moderate
-              }`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${BUDGET_BADGE_MAP[item.budget] || BUDGET_BADGE_MAP.Moderate
+                }`}
             >
               <Wallet className="h-3 w-3 shrink-0" />
               <span>{item.budget}</span>
@@ -215,20 +213,18 @@ function ShowcaseCard({ item, index, onSelect }) {
 function NeomorphicStepBadge({ number, active }) {
   return (
     <div
-      className={`relative h-11 w-11 rounded-2xl p-1.5 flex items-center justify-center select-none transition-all duration-300 bg-[#f3f5f8] dark:bg-[#191b22] border ${
-        active
+      className={`relative h-11 w-11 rounded-2xl p-1.5 flex items-center justify-center select-none transition-all duration-300 bg-[#f3f5f8] dark:bg-[#191b22] border ${active
           ? "border-[#1B9EB2]/55 scale-105 shadow-[-6px_-6px_12px_rgba(255,255,255,0.95),6px_6px_14px_rgba(27,158,178,0.2)] dark:shadow-[-4px_-4px_10px_rgba(255,255,255,0.05),6px_6px_14px_rgba(0,0,0,0.85)]"
           : "border-white/80 dark:border-white/[0.07] shadow-[-5px_-5px_10px_rgba(255,255,255,0.95),5px_5px_12px_rgba(15,23,42,0.12)] dark:shadow-[-4px_-4px_10px_rgba(255,255,255,0.045),6px_6px_14px_rgba(0,0,0,0.72)]"
-      }`}
+        }`}
       aria-hidden="true"
     >
       <div className="h-full w-full rounded-xl flex items-center justify-center bg-[#ebeff4] dark:bg-[#13151b] shadow-[inset_2px_2px_4px_rgba(15,23,42,0.09),inset_-2px_-2px_4px_rgba(255,255,255,0.92)] dark:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.75),inset_-1px_-1px_3px_rgba(255,255,255,0.05)]">
         <span
-          className={`font-display text-base font-extrabold leading-none transition-colors ${
-            active
+          className={`font-display text-base font-extrabold leading-none transition-colors ${active
               ? "text-[#1B9EB2]"
               : "text-zinc-700 dark:text-zinc-200 [text-shadow:0_1px_0_rgba(255,255,255,0.85)] dark:[text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"
-          }`}
+            }`}
         >
           {number}
         </span>
@@ -271,16 +267,15 @@ function HexagonNode({ icon, active, onClick, label }) {
         />
       </svg>
       <IconComp
-        className={`relative z-10 h-5 w-5 transition-colors duration-200 ${
-          active ? "text-white" : "text-[#1B9EB2] group-hover:text-[#158394]"
-        }`}
+        className={`relative z-10 h-5 w-5 transition-colors duration-200 ${active ? "text-white" : "text-[#1B9EB2] group-hover:text-[#158394]"
+          }`}
       />
     </button>
   );
 }
 
 function ShowcaseSections() {
-  const { user, requestLogin, recordSearch } = useAuth();
+  const { user, recordSearch } = useAuth();
   const navigate = useNavigate();
 
   const [sampleBudget, setSampleBudget] = useState("Moderate");
@@ -345,9 +340,8 @@ function ShowcaseSections() {
     const xPx = pt.x * scaleX;
     const yPx = pt.y * scaleY;
     // GPU-composited transform avoids CSS left/top reflow during rapid scrolling
-    planeEl.style.transform = `translate3d(${xPx}px, ${yPx}px, 0) translate(-50%, -50%) rotate(${
-      tangentDeg + 28
-    }deg)`;
+    planeEl.style.transform = `translate3d(${xPx}px, ${yPx}px, 0) translate(-50%, -50%) rotate(${tangentDeg + 28
+      }deg)`;
 
     const nextArrived =
       pt.x >= 800 ? 3 : pt.x >= 466 ? 2 : pt.x >= 188 ? 1 : 0;
@@ -412,132 +406,132 @@ function ShowcaseSections() {
         className="relative scroll-mt-16 bg-gradient-to-b from-muted/40 via-background to-background dark:from-zinc-900/35 dark:via-background dark:to-background"
       >
         <div className="pt-12 sm:pt-14 pb-20 sm:pb-24 px-5 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Portrait Frame for Wenchi Lake.jpg + Floating 3:2 wonchi2.png Inset */}
-          <Motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65 }}
-            className="lg:col-span-5 flex justify-center pb-8 sm:pb-6"
-          >
-            <div className="relative w-full max-w-md">
-              <div className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden border border-border shadow-2xl bg-card">
-                <Motion.img
-                  src="/Wenchi%20Lake.webp"
-                  alt="Wonchi Crater Lake, Ethiopia"
-                  loading="lazy"
-                  decoding="async"
-                  style={{ y: wonchiImageY, scale: wonchiImageScale }}
-                  className="h-full w-full object-cover object-center brightness-[0.98] contrast-[1.04] saturate-[1.06]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/15 to-transparent" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Portrait Frame for Wenchi Lake.jpg + Floating 3:2 wonchi2.png Inset */}
+            <Motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65 }}
+              className="lg:col-span-5 flex justify-center pb-8 sm:pb-6"
+            >
+              <div className="relative w-full max-w-md">
+                <div className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden border border-border shadow-2xl bg-card">
+                  <Motion.img
+                    src="/Wenchi%20Lake.webp"
+                    alt="Wonchi Crater Lake, Ethiopia"
+                    loading="lazy"
+                    decoding="async"
+                    style={{ y: wonchiImageY, scale: wonchiImageScale }}
+                    className="h-full w-full object-cover object-center brightness-[0.98] contrast-[1.04] saturate-[1.06]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/15 to-transparent" />
 
-                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 backdrop-blur-md px-3 py-1.5 font-mono text-[11px] font-medium text-white">
-                  <Mountain className="h-3.5 w-3.5 text-[#1B9EB2]" />
-                  <span>2,800m Crater Highland</span>
+                  <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 backdrop-blur-md px-3 py-1.5 font-mono text-[11px] font-medium text-white">
+                    <Mountain className="h-3.5 w-3.5 text-[#1B9EB2]" />
+                    <span>2,800m Crater Highland</span>
+                  </div>
+
+                  <div className="absolute bottom-4 left-4 right-32 sm:right-40 rounded-2xl border border-white/15 bg-zinc-950/80 backdrop-blur-md p-3.5 text-white">
+                    <p className="font-display font-bold text-sm sm:text-base leading-tight">
+                      Wonchi Crater Lake
+                    </p>
+                    <p className="font-mono text-[11px] text-zinc-300 flex items-center gap-1 mt-1">
+                      <MapPin className="h-3.5 w-3.5 text-[#1B9EB2] shrink-0" />
+                      <span className="truncate">8.7890 N, 37.8970 E</span>
+                    </p>
+                  </div>
                 </div>
 
-                <div className="absolute bottom-4 left-4 right-32 sm:right-40 rounded-2xl border border-white/15 bg-zinc-950/80 backdrop-blur-md p-3.5 text-white">
-                  <p className="font-display font-bold text-sm sm:text-base leading-tight">
-                    Wonchi Crater Lake
+                <Motion.div
+                  style={{ y: wonchiInsetY }}
+                  className="absolute -bottom-6 -right-2 sm:-right-6 w-48 sm:w-60 aspect-[3/2] rounded-2xl overflow-hidden border-2 border-background shadow-2xl bg-card z-20"
+                >
+                  <img
+                    src="/wonchi2.webp"
+                    alt="Wonchi Eco Lodge Shoreline"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-2.5 text-white flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold truncate">
+                      Wonchi Eco Lodge
+                    </span>
+                    <span className="rounded-full brand-gradient px-2.5 py-0.5 font-mono text-[10px] font-medium text-white shrink-0">
+                      3 Days
+                    </span>
+                  </div>
+                </Motion.div>
+              </div>
+            </Motion.div>
+
+            {/* Editorial Copy + Quick Action */}
+            <Motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, delay: 0.1 }}
+              className="lg:col-span-7 space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#1B9EB2]/30 bg-[#1B9EB2]/10 px-3.5 py-1.5 text-xs font-semibold text-[#1B9EB2]">
+                <Compass className="h-3.5 w-3.5 text-[#1B9EB2]" />
+                <span>Spotlight Destination</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                Hidden volcanic lakes, island trails, and{" "}
+                <span className="text-[#1B9EB2]">highland lodges</span> mapped
+                instantly.
+              </h2>
+
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                Whether you are exploring Wonchi Crater Lake outside Addis Ababa
+                or planning an international coastal escape, Planexa pairs seamless
+                Google place autocomplete with intelligent, curated stays and
+                balanced daily itineraries.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <p className="text-xs text-muted-foreground">Instant Discovery</p>
+                  <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
+                    Place Autocomplete
                   </p>
-                  <p className="font-mono text-[11px] text-zinc-300 flex items-center gap-1 mt-1">
-                    <MapPin className="h-3.5 w-3.5 text-[#1B9EB2] shrink-0" />
-                    <span className="truncate">8.7890 N, 37.8970 E</span>
+                </div>
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <p className="text-xs text-muted-foreground">Smart Planning</p>
+                  <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
+                    Intelligent &amp; Curated
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <p className="text-xs text-muted-foreground">Account Sync</p>
+                  <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
+                    Per-Email History
                   </p>
                 </div>
               </div>
 
-              <Motion.div
-                style={{ y: wonchiInsetY }}
-                className="absolute -bottom-6 -right-2 sm:-right-6 w-48 sm:w-60 aspect-[3/2] rounded-2xl overflow-hidden border-2 border-background shadow-2xl bg-card z-20"
-              >
-                <img
-                  src="/wonchi2.webp"
-                  alt="Wonchi Eco Lodge Shoreline"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-2.5 text-white flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold truncate">
-                    Wonchi Eco Lodge
-                  </span>
-                  <span className="rounded-full brand-gradient px-2.5 py-0.5 font-mono text-[10px] font-medium text-white shrink-0">
-                    3 Days
-                  </span>
-                </div>
-              </Motion.div>
-            </div>
-          </Motion.div>
-
-          {/* Editorial Copy + Quick Action */}
-          <Motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#1B9EB2]/30 bg-[#1B9EB2]/10 px-3.5 py-1.5 text-xs font-semibold text-[#1B9EB2]">
-              <Compass className="h-3.5 w-3.5 text-[#1B9EB2]" />
-              <span>Spotlight Destination</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-              Hidden volcanic lakes, island trails, and{" "}
-              <span className="text-[#1B9EB2]">highland lodges</span> mapped
-              instantly.
-            </h2>
-
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-              Whether you are exploring Wonchi Crater Lake outside Addis Ababa
-              or planning an international coastal escape, Planexa pairs seamless
-              Google place autocomplete with intelligent, curated stays and
-              balanced daily itineraries.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Instant Discovery</p>
-                <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
-                  Place Autocomplete
-                </p>
+              <div className="pt-2">
+                <Button
+                  onClick={() =>
+                    handlePickShowcase({
+                      label: "Wonchi Crater Lake, Ethiopia",
+                      coords: { lat: 8.789, lng: 37.897 },
+                      days: 3,
+                      budget: "Moderate",
+                    })
+                  }
+                  className="rounded-full px-7 py-6 text-sm sm:text-base font-semibold brand-gradient-btn gap-2"
+                >
+                  <span>Plan a Trip to Wonchi</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
               </div>
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Smart Planning</p>
-                <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
-                  Intelligent &amp; Curated
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Account Sync</p>
-                <p className="text-lg font-bold mt-1 text-[#1B9EB2]">
-                  Per-Email History
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <Button
-                onClick={() =>
-                  handlePickShowcase({
-                    label: "Wonchi Crater Lake, Ethiopia",
-                    coords: { lat: 8.789, lng: 37.897 },
-                    days: 3,
-                    budget: "Moderate",
-                  })
-                }
-                className="rounded-full px-7 py-6 text-sm sm:text-base font-semibold brand-gradient-btn gap-2"
-              >
-                <span>Plan a Trip to Wonchi</span>
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </Motion.div>
-        </div>
+            </Motion.div>
+          </div>
         </div>
       </section>
 
@@ -784,11 +778,10 @@ function ShowcaseSections() {
                   key={tier}
                   type="button"
                   onClick={() => setSampleBudget(tier)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                    sampleBudget === tier
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${sampleBudget === tier
                       ? "bg-[#1B9EB2] text-white shadow-sm"
                       : "text-[#1B9EB2] hover:bg-background/70"
-                  }`}
+                    }`}
                 >
                   {tier}
                 </button>
@@ -935,129 +928,109 @@ function ShowcaseSections() {
         </div>
       </section>
 
-      {/* SECTION 5: Organic Lagoon CTA Banner */}
-      <section className="relative mt-10 overflow-hidden">
-        <svg
-          viewBox="0 0 1440 90"
-          preserveAspectRatio="none"
-          className="relative z-10 block w-full h-12 sm:h-16 text-background fill-current -mb-1"
+      {/* SECTION 5: Editorial Split Lagoon CTA Card */}
+      <section className="py-12 sm:py-16 px-5 sm:px-8 lg:px-10 bg-background">
+        <Motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55 }}
+          className="max-w-7xl mx-auto rounded-[28px] lg:rounded-[36px] border border-border/80 bg-card shadow-[0_24px_60px_-22px_rgba(27,158,178,0.2)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
         >
-          <path d="M0,0 L1440,0 L1440,35 C1200,90 980,5 720,45 C460,85 240,10 0,55 Z" />
-        </svg>
-
-        <div className="relative py-20 sm:py-28 px-5 sm:px-8">
-          <img
-            src="/hero-island.webp"
-            alt="Tropical Island Lagoon"
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/75 to-zinc-950/45" />
-
-          <Motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.55 }}
-            className="relative z-10 max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950/65 backdrop-blur-md p-8 sm:p-12 text-white shadow-2xl space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#1B9EB2]">
+          {/* Left Editorial CTA Panel */}
+          <div className="lg:col-span-7 p-7 sm:p-11 lg:p-14 flex flex-col justify-center space-y-5 bg-card">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#1B9EB2]/25 bg-[#1B9EB2]/10 px-3.5 py-1 text-xs font-semibold text-[#1B9EB2]">
               <Clock className="h-3.5 w-3.5 text-[#1B9EB2]" />
               <span>Ready in under 10 seconds</span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.7rem] font-bold tracking-tight leading-[1.12] text-foreground">
               Your next adventure starts with a{" "}
-              <span className="text-[#1B9EB2] bg-white/95 px-2.5 py-0.5 rounded-xl inline-block">
+              <span className="italic font-semibold text-[#1B9EB2]">
                 single search.
               </span>
             </h2>
 
-            <p className="text-zinc-200 max-w-2xl text-base sm:text-lg">
+            <p className="text-muted-foreground max-w-xl text-sm sm:text-base leading-relaxed">
               Sign in with Google to track your destination searches, save
               tailored trips per account, and manage everything from your
               dashboard.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link to="/create-trip">
-                <Button className="rounded-full px-7 py-6 text-sm sm:text-base font-semibold brand-gradient-btn gap-2">
-                  <span>Start Planning Free</span>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/create-trip"
+                className="inline-flex items-center gap-3 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white pl-6 pr-2 py-2 text-sm font-semibold shadow-lg shadow-[#1B9EB2]/25 transition-colors"
+              >
+                <span>Start Planning Free</span>
+                <span className="h-8 w-8 rounded-full bg-white text-[#1B9EB2] flex items-center justify-center">
                   <ArrowRight className="h-4 w-4" />
-                </Button>
+                </span>
               </Link>
 
               {user ? (
                 <Link to="/dashboard">
                   <Button
                     variant="outline"
-                    className="rounded-full px-7 py-6 text-sm sm:text-base font-semibold border-white/40 bg-white/95 text-[#1B9EB2] hover:bg-white hover:text-[#1B9EB2] dark:bg-zinc-950/90 dark:border-[#1B9EB2]/40 gap-2"
+                    className="rounded-full px-6 h-12 text-sm font-semibold border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2] gap-2"
                   >
                     <LayoutDashboard className="h-4 w-4 text-[#1B9EB2]" />
                     <span>Go to Dashboard</span>
                   </Button>
                 </Link>
               ) : (
-                <Button
-                  variant="outline"
-                  onClick={() => requestLogin()}
-                  className="rounded-full px-7 py-6 text-sm sm:text-base font-semibold border-white/40 bg-white/95 text-[#1B9EB2] hover:bg-white hover:text-[#1B9EB2] dark:bg-zinc-950/90 dark:border-[#1B9EB2]/40"
-                >
-                  Sign In With Google
-                </Button>
+                <Link to="/login">
+                  <Button
+                    variant="outline"
+                    className="rounded-full px-6 h-12 text-sm font-semibold border-[#1B9EB2]/35 bg-background text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2]"
+                  >
+                    Sign In With Email or Google
+                  </Button>
+                </Link>
               )}
             </div>
-          </Motion.div>
-        </div>
+          </div>
+
+          {/* Right Natural Lagoon Bay + Curved Seam */}
+          <div className="lg:col-span-5 relative min-h-[250px] sm:min-h-[300px] lg:min-h-full overflow-hidden">
+            <img
+              src="/hero-island.webp"
+              alt="Tropical Island Lagoon"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover brightness-[1.01] contrast-[1.04] saturate-[1.06]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+
+            {/* Smooth curved left transition matching Hero organic aesthetic */}
+            <svg
+              viewBox="0 0 80 400"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="hidden lg:block absolute inset-y-0 -left-px h-full w-14 text-card fill-current z-10 pointer-events-none"
+            >
+              <path d="M0,0 L48,0 C12,110 68,210 18,325 C6,358 18,382 32,400 L0,400 Z" />
+            </svg>
+
+            {/* Floating mini frosted trip readiness badge */}
+            <div className="absolute bottom-4 right-4 z-10 rounded-2xl border border-white/45 dark:border-white/15 bg-card/90 dark:bg-zinc-900/90 backdrop-blur-md px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 max-w-[235px]">
+              <span className="h-8 w-8 rounded-full bg-[#1B9EB2] text-white flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-xs font-bold text-foreground truncate">
+                  Curated Day-by-Day Plan
+                </p>
+                <p className="font-mono text-[10px] text-muted-foreground truncate">
+                  Stays &amp; Map Stops Included
+                </p>
+              </div>
+            </div>
+          </div>
+        </Motion.div>
       </section>
 
-      {/* Clean Minimal Footer */}
-      <footer className="border-t border-border bg-background py-8 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 bg-white border border-zinc-200/80 rounded-xl shadow-sm overflow-hidden flex items-center justify-center shrink-0">
-              <img
-                src="/planexalogo.jpeg"
-                alt="PLANEXA"
-                className="h-full w-full object-contain scale-[1.48]"
-              />
-            </div>
-            <span className="font-display font-bold brand-text-gradient">
-              PLANEXA
-            </span>
-            <span className="text-xs sm:text-sm">- Created by Dev. Bikila Keneni</span>
-          </div>
-
-          <div className="flex items-center gap-5 text-xs font-semibold text-[#1B9EB2]">
-            <Link to="/" className="hover:opacity-80 transition-opacity">
-              Home
-            </Link>
-            <Link
-              to="/create-trip"
-              className="hover:opacity-80 transition-opacity"
-            >
-              Create Trip
-            </Link>
-            {user && (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="hover:opacity-80 transition-opacity"
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  to="/my-trips"
-                  className="hover:opacity-80 transition-opacity"
-                >
-                  My Trips
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

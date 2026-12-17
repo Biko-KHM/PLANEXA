@@ -56,6 +56,8 @@ export const POPULAR_DESTINATIONS = [
     name: "Wonchi Crater Lake",
     country: "Ethiopia",
     label: "Wonchi Crater Lake, Ethiopia",
+    subtitle:
+      "Volcanic crater horizons, island monasteries, and eco lodges above Addis Ababa.",
     days: 3,
     budget: "Moderate",
     rating: "4.9",
@@ -67,6 +69,8 @@ export const POPULAR_DESTINATIONS = [
     name: "Addis Ababa",
     country: "Ethiopia",
     label: "Addis Ababa, Ethiopia",
+    subtitle:
+      "Historic museums, coffee roasteries, and Entoto mountain panoramas.",
     days: 4,
     budget: "Moderate",
     rating: "4.8",
@@ -77,11 +81,14 @@ export const POPULAR_DESTINATIONS = [
     name: "Bali",
     country: "Indonesia",
     label: "Bali, Indonesia",
+    subtitle:
+      "Turquoise cliffside coves, terraced rice valleys, and island beach escapes.",
     days: 5,
     budget: "Cheap",
     rating: "4.8",
-    coords: { lat: 8.3405, lng: 115.092 },
+    coords: { lat: -8.3405, lng: 115.092 },
     fallbackImage: "/hero-coast.webp",
+    preferFallback: true,
   },
 ];
 

@@ -19,7 +19,6 @@ import {
   LayoutDashboard,
   Loader2,
   MapPin,
-  Plane,
   Play,
   Search,
   Star,
@@ -109,7 +108,7 @@ function FeaturedDestinationCard({ item, onSelect }) {
 }
 
 function HeroSection() {
-  const { user, requestLogin, recordSearch } = useAuth();
+  const { user, recordSearch } = useAuth();
   const navigate = useNavigate();
   const heroRef = useRef(null);
 
@@ -314,37 +313,69 @@ function HeroSection() {
                 transition={{ duration: 0.45 }}
                 className="inline-flex items-center gap-2.5 lg:pointer-events-auto"
               >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1B9EB2]">
-                  Explore · Plan · Discover
+                <span className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#1B9EB2] leading-none select-none">
+                  Explore. Dream. Discover.
                 </span>
                 <svg
-                  width="46"
-                  height="16"
-                  viewBox="0 0 46 16"
+                  viewBox="0 0 84 22"
                   fill="none"
-                  className="text-[#1B9EB2]/65 shrink-0"
+                  className="w-[70px] sm:w-[82px] h-[20px] shrink-0 overflow-visible text-[#1B9EB2]"
                   aria-hidden="true"
                 >
                   <path
-                    d="M2 13C14 5 26 4 40 7"
+                    d="M2 18 C 20 5, 40 3, 56 9"
                     stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeDasharray="3 3"
+                    strokeOpacity="0.55"
+                    strokeWidth="1.5"
+                    strokeDasharray="2.5 3.5"
                     strokeLinecap="round"
                   />
+                  <g transform="translate(69 9.5) rotate(-4) scale(0.95)">
+                    <path
+                      d="M9 0 C 9 -0.65, 6.2 -1.25, 3 -1.2 L -2.5 -7.8 L -4.2 -7.8 L -1.4 -1.3 L -5.6 -1.1 L -8.2 -3.8 L -9.2 -3.8 L -7.4 -0.7 L -8.2 0 L -7.4 0.7 L -9.2 3.8 L -8.2 3.8 L -5.6 1.1 L -1.4 1.3 L -4.2 7.8 L -2.5 7.8 L 3 1.2 C 6.2 1.25, 9 0.65, 9 0 Z"
+                      fill="currentColor"
+                    />
+                  </g>
                 </svg>
-                <Plane className="h-3.5 w-3.5 text-[#1B9EB2] -rotate-12 shrink-0" />
               </Motion.div>
 
               <Motion.h1
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.06 }}
-                className="font-display text-4xl sm:text-5xl xl:text-[3.35rem] font-bold tracking-tight leading-[1.06] text-foreground"
+                className="font-display text-4xl sm:text-[2.65rem] xl:text-[3.2rem] font-bold tracking-[-0.025em] leading-[1.06] text-foreground"
               >
                 Discover the world{" "}
-                <span className="block hero-text-gradient italic font-semibold pr-1">
-                  crafted around you.
+                <span className="relative inline-block mt-1 pb-1.5 font-editorial italic font-semibold tracking-[-0.015em] text-[1.04em] leading-[1.08]">
+                  <span className="inline-block pr-2 hero-text-gradient">
+                    crafted around you.
+                  </span>
+                  <svg
+                    viewBox="0 0 260 12"
+                    fill="none"
+                    className="pointer-events-none block w-[86%] max-w-[270px] h-2.5 mt-0.5"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="crafted-swoosh-gradient"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="0%"
+                      >
+                        <stop offset="0%" stopColor="#10b981" stopOpacity="0.8" />
+                        <stop offset="55%" stopColor="#1B9EB2" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.35" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 2 9 C 76 2.5, 176 2.5, 256 7.5"
+                      stroke="url(#crafted-swoosh-gradient)"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </span>
               </Motion.h1>
 
@@ -386,14 +417,15 @@ function HeroSection() {
                     </Button>
                   </Link>
                 ) : (
-                  <Button
-                    variant="outline"
-                    onClick={() => requestLogin()}
-                    className="rounded-full px-5 h-12 text-sm font-semibold gap-2 bg-background border-[#1B9EB2]/35 text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2]"
-                  >
-                    <Compass className="h-4 w-4 text-[#1B9EB2]" />
-                    <span>Sign In to Save Trips</span>
-                  </Button>
+                  <Link to="/login">
+                    <Button
+                      variant="outline"
+                      className="rounded-full px-5 h-12 text-sm font-semibold gap-2 bg-background border-[#1B9EB2]/35 text-[#1B9EB2] hover:border-[#1B9EB2] hover:text-[#1B9EB2]"
+                    >
+                      <Compass className="h-4 w-4 text-[#1B9EB2]" />
+                      <span>Sign In to Save Trips</span>
+                    </Button>
+                  </Link>
                 )}
               </Motion.div>
             </div>
@@ -709,35 +741,32 @@ function HeroSection() {
             {/* Left Stack */}
             <div className="lg:col-span-4 flex flex-col justify-between gap-3.5">
               {/* Featured Curated Planner Card */}
-              <div className="grid grid-cols-12 rounded-2xl overflow-hidden bg-[#1B9EB2] text-white shadow-lg flex-1 min-h-[158px]">
-                <div className="col-span-7 p-4 sm:p-5 flex flex-col justify-between">
-                  <div>
-                    <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
-                      Curated Plans
-                    </span>
-                    <h3 className="mt-2 font-display text-base sm:text-[17px] font-bold leading-snug">
-                      Instant routes tailored around your pace
-                    </h3>
-                  </div>
+              <div className="relative rounded-2xl overflow-hidden bg-zinc-950 text-white shadow-lg flex-1 min-h-[164px] p-5 flex flex-col justify-between">
+                <img
+                  src="/wonchi2.webp"
+                  alt="Wonchi Eco Lodge shoreline"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center contrast-[1.04] saturate-[1.06]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/20 pointer-events-none" />
 
-                  <div className="mt-3">
-                    <Link
-                      to="/create-trip"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-white/95 text-[#1B9EB2] font-semibold text-xs px-4 py-2 shadow-sm transition-colors"
-                    >
-                      <span>Create a Trip</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
+                <div className="relative z-10">
+                  <span className="inline-block rounded-full bg-[#1B9EB2] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
+                    Curated Plans
+                  </span>
+                  <h3 className="mt-2 font-display text-lg font-bold leading-snug max-w-[250px] drop-shadow-sm">
+                    Instant routes tailored around your pace
+                  </h3>
                 </div>
 
-                <div className="col-span-5 relative overflow-hidden">
-                  <img
-                    src="/wonchi2.webp"
-                    alt="Wonchi Eco Lodge shoreline"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center contrast-[1.04] saturate-[1.06]"
-                  />
+                <div className="relative z-10 mt-3">
+                  <Link
+                    to="/create-trip"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-white/95 text-[#1B9EB2] font-semibold text-xs px-4 py-2 shadow-md transition-colors"
+                  >
+                    <span>Create a Trip</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
 
