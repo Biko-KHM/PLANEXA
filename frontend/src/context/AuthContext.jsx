@@ -104,7 +104,8 @@ export function AuthProvider({ children }) {
       document.querySelector("link[rel='icon']") ||
       document.createElement("link");
     favicon.rel = "icon";
-    favicon.href = "/planexalogo.jpeg";
+    favicon.type = "image/png";
+    favicon.href = "/favicon-32x32.png";
     document.head.appendChild(favicon);
 
     document.documentElement.classList.add("transition-colors", "duration-700");
