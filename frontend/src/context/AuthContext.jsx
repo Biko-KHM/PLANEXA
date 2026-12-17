@@ -20,10 +20,14 @@ import {
   clearUserSearchHistory,
   deleteSearchHistoryItem,
   deleteUserTrip,
-  getUserSearchHistory,
-  getUserTripsByEmail,
+  getUserSearchHistoryPage,
+  getUserTripsPage,
+  readCachedHistory,
   saveSearchHistory,
 } from "@/service/historyService";
+
+const TRIPS_PAGE_SIZE = 9;
+const HISTORY_PAGE_SIZE = 15;
 
 const readStoredUser = () => {
   try {
@@ -80,6 +84,10 @@ export function AuthProvider({ children }) {
   const [authBusy, setAuthBusy] = useState(false);
   const [searchHistory, setSearchHistory] = useState([]);
   const [userTrips, setUserTrips] = useState([]);
+  const [hasMoreTrips, setHasMoreTrips] = useState(false);
+  const [loadingMoreTrips, setLoadingMoreTrips] = useState(false);
+  const [hasMoreHistory, setHasMoreHistory] = useState(false);
+  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -88,6 +96,8 @@ export function AuthProvider({ children }) {
   const [theme, setThemeState] = useState(readStoredTheme);
 
   const afterLoginCallbackRef = useRef(null);
+  const tripsCursorRef = useRef(null);
+  const historyCursorRef = useRef(null);
 
   useEffect(() => {
     const favicon =
@@ -151,23 +161,97 @@ export function AuthProvider({ children }) {
     if (!email) {
       setSearchHistory([]);
       setUserTrips([]);
+      setHasMoreTrips(false);
+      setHasMoreHistory(false);
+      tripsCursorRef.current = null;
+      historyCursorRef.current = null;
       return;
+    }
+
+    const cachedHistory = readCachedHistory(email);
+    if (cachedHistory.length > 0) {
+      setSearchHistory(cachedHistory);
     }
 
     setDataLoading(true);
     try {
-      const [history, trips] = await Promise.all([
-        getUserSearchHistory(email),
-        getUserTripsByEmail(email),
+      const [historyPage, tripsPage] = await Promise.all([
+        getUserSearchHistoryPage({
+          userEmail: email,
+          pageSize: HISTORY_PAGE_SIZE,
+        }),
+        getUserTripsPage({ userEmail: email, pageSize: TRIPS_PAGE_SIZE }),
       ]);
-      setSearchHistory(history);
-      setUserTrips(trips);
+      setSearchHistory(historyPage.items);
+      historyCursorRef.current = historyPage.nextCursor;
+      setHasMoreHistory(historyPage.hasMore);
+
+      setUserTrips(tripsPage.items);
+      tripsCursorRef.current = tripsPage.nextCursor;
+      setHasMoreTrips(tripsPage.hasMore);
     } catch (err) {
       console.error("Failed to refresh user data:", err);
     } finally {
       setDataLoading(false);
     }
   }, []);
+
+  const loadMoreTrips = useCallback(async () => {
+    const email = user?.email;
+    if (!email || !hasMoreTrips || loadingMoreTrips || !tripsCursorRef.current) {
+      return;
+    }
+    setLoadingMoreTrips(true);
+    try {
+      const page = await getUserTripsPage({
+        userEmail: email,
+        pageSize: TRIPS_PAGE_SIZE,
+        cursorDoc: tripsCursorRef.current,
+      });
+      setUserTrips((prev) => {
+        const seen = new Set(prev.map((item) => String(item.id)));
+        const appended = page.items.filter((item) => !seen.has(String(item.id)));
+        return [...prev, ...appended];
+      });
+      tripsCursorRef.current = page.nextCursor;
+      setHasMoreTrips(page.hasMore);
+    } catch (err) {
+      console.error("Failed to load more trips:", err);
+    } finally {
+      setLoadingMoreTrips(false);
+    }
+  }, [user?.email, hasMoreTrips, loadingMoreTrips]);
+
+  const loadMoreHistory = useCallback(async () => {
+    const email = user?.email;
+    if (
+      !email ||
+      !hasMoreHistory ||
+      loadingMoreHistory ||
+      !historyCursorRef.current
+    ) {
+      return;
+    }
+    setLoadingMoreHistory(true);
+    try {
+      const page = await getUserSearchHistoryPage({
+        userEmail: email,
+        pageSize: HISTORY_PAGE_SIZE,
+        cursorDoc: historyCursorRef.current,
+      });
+      setSearchHistory((prev) => {
+        const seen = new Set(prev.map((item) => String(item.id)));
+        const appended = page.items.filter((item) => !seen.has(String(item.id)));
+        return [...prev, ...appended];
+      });
+      historyCursorRef.current = page.nextCursor;
+      setHasMoreHistory(page.hasMore);
+    } catch (err) {
+      console.error("Failed to load more search history:", err);
+    } finally {
+      setLoadingMoreHistory(false);
+    }
+  }, [user?.email, hasMoreHistory, loadingMoreHistory]);
 
   useEffect(() => {
     if (user?.email) {
@@ -352,6 +436,10 @@ export function AuthProvider({ children }) {
     setUser(null);
     setSearchHistory([]);
     setUserTrips([]);
+    setHasMoreTrips(false);
+    setHasMoreHistory(false);
+    tripsCursorRef.current = null;
+    historyCursorRef.current = null;
     setMobileSidebarOpen(false);
   }, []);
 
@@ -362,10 +450,21 @@ export function AuthProvider({ children }) {
         ...payload,
         userEmail: user.email,
       });
-      await refreshUserData(user.email);
+      if (entry) {
+        setSearchHistory((prev) => [
+          entry,
+          ...prev.filter(
+            (item) =>
+              item.id !== entry.id &&
+              (item.tripId ||
+                entry.tripId ||
+                item.label?.toLowerCase() !== entry.label?.toLowerCase())
+          ),
+        ]);
+      }
       return entry;
     },
-    [user?.email, refreshUserData]
+    [user?.email]
   );
 
   const removeSearchItem = useCallback(
@@ -421,6 +520,12 @@ export function AuthProvider({ children }) {
       logout,
       searchHistory,
       userTrips,
+      hasMoreTrips,
+      loadingMoreTrips,
+      loadMoreTrips,
+      hasMoreHistory,
+      loadingMoreHistory,
+      loadMoreHistory,
       dataLoading,
       refreshUserData,
       recordSearch,
@@ -447,6 +552,12 @@ export function AuthProvider({ children }) {
       logout,
       searchHistory,
       userTrips,
+      hasMoreTrips,
+      loadingMoreTrips,
+      loadMoreTrips,
+      hasMoreHistory,
+      loadingMoreHistory,
+      loadMoreHistory,
       dataLoading,
       refreshUserData,
       recordSearch,

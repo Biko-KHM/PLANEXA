@@ -1,6 +1,11 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,8 +19,24 @@ const firebaseConfig = {
 
 // Only initialize Firebase when real credentials are present
 const hasFirebaseConfig =
-  firebaseConfig.apiKey && firebaseConfig.apiKey !== "''" && firebaseConfig.apiKey !== "";
+  firebaseConfig.apiKey &&
+  firebaseConfig.apiKey !== "''" &&
+  firebaseConfig.apiKey !== "";
 
 export const app = hasFirebaseConfig ? initializeApp(firebaseConfig) : null;
-export const db = hasFirebaseConfig ? getFirestore(app) : null;
+
+function createFirestoreClient(firebaseApp) {
+  if (!firebaseApp) return null;
+  try {
+    return initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch {
+    return getFirestore(firebaseApp);
+  }
+}
+
+export const db = createFirestoreClient(app);
 export const auth = hasFirebaseConfig ? getAuth(app) : null;
