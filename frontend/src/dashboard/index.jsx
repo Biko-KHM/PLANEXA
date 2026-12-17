@@ -416,14 +416,14 @@ function Dashboard() {
 
   return (
     <div className="w-full lg:h-screen lg:overflow-hidden">
-      <div className="pt-14 md:pt-3 pb-3 px-4 sm:px-5 lg:px-6 w-full max-w-[1280px] mx-auto lg:h-full flex flex-col gap-3">
-        {/* Top Search + Filter Popover + User Status Bar */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 flex-1 min-w-[220px] max-w-md">
+      <div className="pt-3.5 md:pt-3 pb-3 px-4 sm:px-5 lg:px-6 w-full max-w-[1280px] mx-auto lg:h-full flex flex-col gap-3">
+        {/* Top Search + Filter Popover + Alerts/Profile Bar */}
+        <div className="shrink-0 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-1 min-w-0 max-w-md">
             <form
               onSubmit={handleTopSearchSubmit}
               ref={searchWrapRef}
-              className="relative flex-1"
+              className="relative flex-1 min-w-0"
             >
               <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -436,8 +436,8 @@ function Dashboard() {
                   setTopQuery(e.target.value);
                   setSelectedLoc(null);
                 }}
-                placeholder="Search any city, island, or crater lake..."
-                className="w-full h-9 pl-9 pr-3.5 rounded-full bg-card border border-slate-200/85 dark:border-zinc-800 shadow-sm text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#267A88]"
+                placeholder="Search city, island, or lake..."
+                className="w-full h-9 pl-9 pr-3 rounded-full bg-card border border-slate-200/85 dark:border-zinc-800 shadow-sm text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#267A88]"
               />
 
               {showDropdown && suggestions.length > 0 && (
@@ -526,8 +526,8 @@ function Dashboard() {
             </Popover>
           </div>
 
-          {/* Right Workspace Context + Bell + Profile */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Workspace Context + Bell + Profile (Desktop/Tablet) */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <div className="hidden xl:flex items-center gap-1.5 text-[11px] text-muted-foreground pr-2 border-r border-border">
               <MapPin className="h-3.5 w-3.5 text-[#1B9EB2]" />
               <span className="max-w-[140px] truncate font-medium text-foreground">
@@ -540,7 +540,7 @@ function Dashboard() {
                 <button
                   type="button"
                   title="Recent search alerts"
-                  className="relative h-8 w-8 rounded-full bg-card border border-slate-200/85 dark:border-zinc-800 shadow-sm flex items-center justify-center text-foreground hover:text-[#1B9EB2] transition-colors"
+                  className="relative h-9 w-9 md:h-8 md:w-8 rounded-full bg-card border border-slate-200/85 dark:border-zinc-800 shadow-sm flex items-center justify-center text-foreground hover:text-[#1B9EB2] transition-colors"
                 >
                   <Bell className="h-3.5 w-3.5" />
                   {searchHistory.length > 0 && (
@@ -583,7 +583,7 @@ function Dashboard() {
 
             <Link
               to="/create-trip"
-              className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-3.5 h-8 text-[11px] font-semibold shadow-sm transition-colors"
+              className="inline-flex items-center gap-1 rounded-full bg-[#1B9EB2] hover:bg-[#158394] text-white px-3.5 h-8 text-[11px] font-semibold shadow-sm transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>New Trip</span>
@@ -744,39 +744,41 @@ function Dashboard() {
                 className="sm:col-span-7 flex flex-col justify-between space-y-2"
               >
                 <div>
-                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight truncate">
+                  <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-foreground leading-tight truncate">
                     {activeSpotlight.title}
                   </h1>
                   <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <MapPin className="h-3 w-3 text-[#1B9EB2]" />
-                    <span>{activeSpotlight.label}</span>
+                    <MapPin className="h-3 w-3 text-[#1B9EB2] shrink-0" />
+                    <span className="truncate">
+                      {activeSpotlight.region || activeSpotlight.label}
+                    </span>
                   </p>
-                  <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  <p className="hidden sm:block mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
                     {activeSpotlight.description}
                   </p>
                 </div>
 
-                {/* Duration · Budget · Travel Style Pill */}
-                <div className="rounded-xl bg-card border border-slate-200/80 dark:border-zinc-800 px-3 py-1.5 shadow-sm flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                    <Clock className="h-3 w-3 text-[#1B9EB2]" />
-                    {activeSpotlight.days} Days
+                {/* Duration & Budget Chips */}
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-card border border-slate-200/80 dark:border-zinc-800 px-2.5 py-1 shadow-sm font-medium text-foreground">
+                    <Clock className="h-3 w-3 text-[#1B9EB2] shrink-0" />
+                    <span>{activeSpotlight.days} Days</span>
                   </span>
-                  <span className="text-border">•</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                    <Wallet className="h-3 w-3 text-[#1B9EB2]" />
-                    {activeSpotlight.budget} Tier
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-card border border-slate-200/80 dark:border-zinc-800 px-2.5 py-1 shadow-sm font-medium text-foreground">
+                    <Wallet className="h-3 w-3 text-[#1B9EB2] shrink-0" />
+                    <span>{activeSpotlight.budget} Tier</span>
                   </span>
-                  <span className="text-border">•</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Compass className="h-3 w-3 text-[#1B9EB2]" />
-                    {activeSpotlight.traveler}
-                  </span>
+                  {activeSpotlight.isSavedTrip && activeSpotlight.traveler && (
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-card border border-slate-200/80 dark:border-zinc-800 px-2.5 py-1 shadow-sm text-muted-foreground">
+                      <Compass className="h-3 w-3 text-[#1B9EB2] shrink-0" />
+                      <span>{activeSpotlight.traveler}</span>
+                    </span>
+                  )}
                 </div>
 
                 {/* Bottom Action Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
-                  <div>
+                <div className="flex items-center justify-between gap-2.5 pt-0.5">
+                  <div className="hidden sm:block">
                     <p className="text-[10px] text-muted-foreground">
                       {activeSpotlight.isSavedTrip
                         ? "Saved Itinerary"
@@ -790,7 +792,7 @@ function Dashboard() {
                   <button
                     type="button"
                     onClick={() => handleOpenDestination(activeSpotlight)}
-                    className="rounded-full bg-[#267A88] hover:bg-[#1B9EB2] text-white px-4 h-9 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 transition-colors"
+                    className="w-full sm:w-auto rounded-full bg-[#267A88] hover:bg-[#1B9EB2] text-white px-4 h-9 text-xs font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <span>
                       {activeSpotlight.isSavedTrip
@@ -806,12 +808,12 @@ function Dashboard() {
 
             {/* Bottom Cards Section: Popular Places & Your Saved Trips */}
             <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <button
                     type="button"
                     onClick={() => setCardsTab("popular")}
-                    className={`font-display text-sm sm:text-base font-bold transition-colors ${
+                    className={`font-display text-[13px] sm:text-base font-bold whitespace-nowrap transition-colors ${
                       cardsTab === "popular"
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
@@ -823,7 +825,7 @@ function Dashboard() {
                   <button
                     type="button"
                     onClick={() => setCardsTab("saved")}
-                    className={`font-display text-sm sm:text-base font-bold transition-colors ${
+                    className={`font-display text-[13px] sm:text-base font-bold whitespace-nowrap transition-colors ${
                       cardsTab === "saved"
                         ? "text-[#1B9EB2]"
                         : "text-muted-foreground hover:text-foreground"
@@ -835,7 +837,7 @@ function Dashboard() {
 
                 <Link
                   to={cardsTab === "saved" ? "/my-trips" : "/explore"}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-[#1B9EB2] transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 text-muted-foreground hover:text-[#1B9EB2] transition-colors"
                 >
                   <span>Show all</span>
                   <ArrowRight className="h-3.5 w-3.5" />

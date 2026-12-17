@@ -120,37 +120,62 @@ function AuthExperience({
     <div
       className={`grid grid-cols-1 lg:grid-cols-12 items-stretch ${surfaceBgClass} text-foreground`}
     >
-      {/* Mobile Compact Scenic Header */}
-      <div className="lg:hidden relative h-24 sm:h-32 overflow-hidden bg-zinc-900">
+      {/* Mobile Scenic Header */}
+      <div className="lg:hidden relative h-44 sm:h-56 overflow-hidden bg-zinc-900">
         <img
           src="/wonchi2.webp"
           alt="Wonchi Crater Lake Shoreline"
           decoding="async"
           className="h-full w-full object-cover object-center contrast-[1.05] saturate-[1.08]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
-        <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-white">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-black/45 backdrop-blur-md px-2.5 py-1 border border-white/20">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/15" />
+
+        <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2 text-white">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-xl bg-black/35 backdrop-blur-md px-2.5 py-1 border border-white/25"
+          >
             <img
               src="/planexalogo.jpeg"
               alt="PLANEXA"
-              className="h-5 w-5 rounded-md object-cover bg-white"
+              className="h-5 w-5 rounded-md object-contain bg-white"
             />
             <span className="font-display text-xs font-bold tracking-wide">
               PLANEXA
             </span>
-          </div>
+          </Link>
 
           {!isModal && (
             <Link
               to="/"
-              className="inline-flex items-center gap-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-black/60 transition-colors"
+              className="inline-flex items-center gap-1 rounded-full bg-black/35 backdrop-blur-md border border-white/25 px-3 py-1 text-[11px] font-medium text-white hover:bg-black/55 transition-colors"
             >
               <ArrowLeft className="h-3 w-3" />
               <span>Home</span>
             </Link>
           )}
         </div>
+
+        {/* Bottom Organic Wave Seam Transition */}
+        <svg
+          viewBox="0 0 400 28"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className={`pointer-events-none absolute -bottom-px inset-x-0 w-full h-6 ${waveFillClass}`}
+        >
+          <path
+            d="M0,28 L0,16 C68,2 142,24 218,12 C288,1 348,18 400,8 L400,28 Z"
+            fill="currentColor"
+          />
+          <path
+            d="M0,13 C68,-1 142,21 218,9 C288,-2 348,15 400,5"
+            fill="none"
+            stroke="currentColor"
+            className="text-border dark:text-white/25"
+            strokeWidth="1.2"
+            strokeDasharray="4 6"
+          />
+        </svg>
       </div>
 
       {/* Left Interactive Form Column */}

@@ -200,7 +200,7 @@ function Explore() {
   return (
     <div
       className={`${
-        user ? "pt-14 md:pt-6" : "pt-8"
+        user ? "pt-4 md:pt-6" : "pt-8"
       } pb-12 px-4 sm:px-6 lg:px-8 w-full max-w-[1440px] space-y-6`}
     >
       {/* Page Header & Search Controls */}

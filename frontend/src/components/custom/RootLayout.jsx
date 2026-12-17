@@ -20,8 +20,8 @@ function RootLayout() {
     >
       {!user && !isLoginRoute && <Header />}
       <AuthDialog />
-      <div className="flex flex-1 min-w-0">
-        {user && (
+      <div className="flex flex-col md:flex-row flex-1 min-w-0">
+        {user && !isLoginRoute && (
           <Suspense fallback={null}>
             <Sidebar />
           </Suspense>
@@ -29,7 +29,7 @@ function RootLayout() {
         <main
           className={`flex-1 min-w-0 ${
             isWorkspaceShell
-              ? "bg-[#F3F8F9] dark:bg-zinc-950 md:rounded-l-[28px] overflow-x-clip shadow-[-10px_0_30px_-14px_rgba(0,0,0,0.28)]"
+              ? "bg-[#F3F8F9] dark:bg-zinc-950 rounded-t-[24px] md:rounded-t-none md:rounded-l-[28px] overflow-x-clip shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] md:shadow-[-10px_0_30px_-14px_rgba(0,0,0,0.28)]"
               : ""
           }`}
         >
