@@ -188,7 +188,7 @@ function HeroSection() {
 
   const mobilePlaneX = useTransform(smoothScrollY, [0, 380], [0, 175]);
   const mobilePlaneY = useTransform(smoothScrollY, [0, 380], [0, -165]);
-  const mobilePlaneScale = useTransform(smoothScrollY, [0, 380], [0.95, 0.65]);
+  const mobilePlaneScale = useTransform(smoothScrollY, [0, 380], [1, 0.88]);
   const mobilePlaneRotate = useTransform(smoothScrollY, [0, 180, 380], [4, -5, -11]);
 
   useEffect(() => {
@@ -438,7 +438,7 @@ function HeroSection() {
             {/* Right Curved Organic Scenic Photo Bay */}
             <div className="lg:col-span-7 relative z-30 lg:-ml-8 pointer-events-none">
               <div className="relative h-[270px] sm:h-[360px] lg:h-[435px]">
-                {/* Mobile minimized 3D aircraft launching from the video button upward on scroll */}
+                {/* Mobile 3D aircraft launching from the video button upward on scroll */}
                 <Motion.div
                   style={{
                     x: mobilePlaneX,
@@ -446,14 +446,14 @@ function HeroSection() {
                     scale: mobilePlaneScale,
                     rotate: mobilePlaneRotate,
                   }}
-                  className="md:hidden absolute left-4 bottom-4 z-30 pointer-events-none select-none will-change-transform"
+                  className="md:hidden absolute left-8 bottom-3 z-30 pointer-events-none select-none will-change-transform"
                 >
                   <img
                     src="/plane3d.webp"
                     alt="Planexa 3D Aircraft"
                     decoding="async"
                     fetchPriority="high"
-                    className="w-16 drop-shadow-[0_10px_14px_rgba(0,0,0,0.3)]"
+                    className="w-24 sm:w-28 drop-shadow-[0_12px_18px_rgba(0,0,0,0.34)]"
                   />
                 </Motion.div>
 
